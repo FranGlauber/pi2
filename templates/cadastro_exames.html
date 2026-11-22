@@ -306,24 +306,34 @@
         </button>
       </div>
 
-      <form id="formExame" novalidate>
+      <form method="POST" action="{{ url_for('criar_exame') }}" novalidate>
 
         <div class="campo">
           <label for="nome">Nome do exame</label>
-          <input type="text" id="nome" placeholder="Ex.: Hemograma completo" autocomplete="off">
+          <input type="text" id="nome" name="nome" placeholder="Ex.: Hemograma completo" autocomplete="off">
           <span class="msg-erro">Informe o nome do exame.</span>
         </div>
 
         <div class="campo">
           <label for="descricao">Descrição</label>
-          <textarea id="descricao" rows="3" placeholder="Descreva o que o exame avalia e orientações importantes"></textarea>
+          <textarea id="descricao" name="descricao" rows="3" placeholder="Descreva o que o exame avalia e orientações importantes"></textarea>
           <span class="msg-erro">Informe uma descrição para o exame.</span>
         </div>
 
         <div class="campo">
           <label for="material">Material biológico</label>
           <div class="select-wrap">
-            <select id="material"><option value="">Selecione</option><option value="Sangue">Sangue</option><option value="Soro">Soro</option><option value="Plasma">Plasma</option><option value="Urina">Urina</option><option value="Fezes">Fezes</option><option value="Saliva">Saliva</option><option value="Swab/Secreção">Swab/Secreção</option><option value="Outro">Outro</option></select>
+            <select id="material" name="material">
+              <option value="">Selecione</option>
+              <option value="Sangue">Sangue</option>
+              <option value="Soro">Soro</option>
+              <option value="Plasma">Plasma</option>
+              <option value="Urina">Urina</option>
+              <option value="Fezes">Fezes</option>
+              <option value="Saliva">Saliva</option>
+              <option value="Swab/Secreção">Swab/Secreção</option>
+              <option value="Outro">Outro</option>
+            </select>
             <svg class="ico"><use href="#i-chevron-down"/></svg>
           </div>
           <span class="msg-erro">Selecione o material biológico.</span>
@@ -333,9 +343,9 @@
           <div class="campo">
             <label for="prazo">Prazo estimado para resultado</label>
             <div class="linha-prazo">
-              <input type="number" id="prazo" min="1" max="365" placeholder="Ex.: 24">
+              <input type="number" id="prazo" name="prazo" min="1" max="365" placeholder="Ex.: 24">
               <div class="select-wrap">
-                <select id="prazoUnidade" aria-label="Unidade do prazo">
+                <select id="prazoUnidade" name="prazoUnidade" aria-label="Unidade do prazo">
                   <option value="horas">Horas</option>
                   <option value="dias">Dias</option>
                 </select>
@@ -348,12 +358,17 @@
           <div class="campo">
             <label for="statusExame">Status</label>
             <div class="select-wrap">
-              <select id="statusExame">
+              <select id="statusExame" name="statusExame">
                 <option value="ativo">Ativo</option>
                 <option value="inativo">Inativo</option>
               </select>
               <svg class="ico"><use href="#i-chevron-down"/></svg>
             </div>
+          </div>
+
+          <div class="campo">
+            <label>Paciente</label>
+            <input type="text" id="nomePaciente" name="nomePaciente" placeholder="Nome completo do paciente" autocomplete="off">
           </div>
         </div>
 
