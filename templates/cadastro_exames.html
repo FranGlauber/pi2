@@ -306,7 +306,7 @@
         </button>
       </div>
 
-      <form method="POST" action="{{ url_for('criar_exame') }}" novalidate>
+      <form id="formExame" method="POST" action="{{ url_for('criar_exame') }}" novalidate>
 
         <div class="campo">
           <label for="nome">Nome do exame</label>
@@ -366,10 +366,21 @@
             </div>
           </div>
 
-          <div class="campo">
-            <label>Paciente</label>
-            <input type="text" id="nomePaciente" name="nomePaciente" placeholder="Nome completo do paciente" autocomplete="off">
-          </div>
+        <div class="campo">
+          <label for="nomePaciente">Paciente</label>
+          <input type="text" id="nomePaciente" list="listaPacientes"
+                placeholder="Digite para buscar o paciente" autocomplete="off">
+
+          <datalist id="listaPacientes">
+            {% for p in pacientes %}
+              <option value="{{ p.nome }}" data-id="{{ p.id }}"></option>
+            {% endfor %}
+          </datalist>
+
+          <!-- Este campo escondido é o que vai para o banco -->
+          <input type="hidden" id="pacienteId" name="paciente_id">
+
+          <span class="msg-erro">Selecione um paciente cadastrado.</span>
         </div>
 
         <div class="modal-acoes">
@@ -379,7 +390,28 @@
       </form>
     </div>
   </div>
+  <script>
+    const campoPaciente = document.getElementById("nomePaciente");
+    const campoId = document.getElementById("pacienteId");
+    const opcoes = document.querySelectorAll("#listaPacientes option");
 
+    campoPaciente.addEventListener("input", function () {
+        campoId.value = "";
+        opcoes.forEach(function (op) {
+            if (op.value === campoPaciente.value) {
+                campoId.value = op.dataset.id;
+            }
+        });
+    });
+
+    document.getElementById("formExame").addEventListener("submit", function (e) {
+        if (!campoId.value) {
+            e.preventDefault();
+            campoPaciente.closest(".campo").classList.add("erro");
+            campoPaciente.focus();
+        }
+    });
+  </script>
   <script>
     /* ---------- Menu hambúrguer ---------- */
     document.getElementById('btnHamburguer').addEventListener('click', () =>

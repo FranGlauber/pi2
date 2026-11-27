@@ -212,12 +212,6 @@ def registro_resultados():
     return render_template("registro_resultados.html")
 
 
-@app.route("/registrar_exames")
-@cargo_required("analista", "administrador")
-def registrar_exames():
-    return render_template("registrar_exames.html")
-
-
 @app.route("/emissao_laudos")
 @cargo_required("analista", "administrador")
 def emissao_laudos():
