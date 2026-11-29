@@ -20,7 +20,9 @@ def normalizar_cargo(cargo):
 @app.route("/funcionario/novo")
 @cargo_required("administrador")
 def inserir_funcionario():
-    return render_template("funcionarios.html")
+    with Session() as db:
+        funcionarios = db.query(Funcionarios).all()
+    return render_template("cadastro_consulta_funcionarios.html", funcionarios=funcionarios)
 
 
 # ---------------------------------------------------------------
@@ -42,17 +44,17 @@ def criar_funcionario():
 
     if not email or not senha:
         flash("Email e senha são obrigatórios.")
-        return redirect(url_for("listar_funcionarios"))
+        return redirect(url_for("inserir_funcionario"))
 
     if cargo not in CARGOS_VALIDOS:
         flash("Cargo inválido.")
-        return redirect(url_for("listar_funcionarios"))
+        return redirect(url_for("inserir_funcionario"))
 
     with Session() as db:
         # Impede dois funcionários com o mesmo email
         if db.query(Funcionarios).filter(Funcionarios.email == email).first():
             flash("Já existe um funcionário com esse email.")
-            return redirect(url_for("listar_funcionarios"))
+            return redirect(url_for("inserir_funcionario"))
 
         novo = Funcionarios(
             cpf=cpf,
@@ -69,30 +71,19 @@ def criar_funcionario():
         db.add(novo)
         db.commit()
 
-    return redirect(url_for("listar_funcionarios"))
-
-
-# ---------------------------------------------------------------
-# LISTAR
-# ---------------------------------------------------------------
-@app.route("/funcionario/lista")
-@cargo_required("administrador")
-def listar_funcionarios():
-    with Session() as db:
-        funcionarios = db.query(Funcionarios).all()
-        return render_template("lista_func.html", funcionarios=funcionarios)
+    return redirect(url_for("inserir_funcionario"))
 
 
 # ---------------------------------------------------------------
 # DELETAR
 # ---------------------------------------------------------------
-@app.route("/funcionario/deletar/<int:item_id>")
+@app.route("/funcionario/deletar/<int:item_id>", methods=["POST"])
 @cargo_required("administrador")
 def deletar_funcionario(item_id):
     # Impede o administrador de apagar a própria conta
     if item_id == session.get("user_id"):
         flash("Você não pode excluir o seu próprio usuário.")
-        return redirect(url_for("listar_funcionarios"))
+        return redirect(url_for("inserir_funcionario"))
 
     with Session() as db:
         item = db.get(Funcionarios, item_id)
@@ -100,7 +91,7 @@ def deletar_funcionario(item_id):
             db.delete(item)
             db.commit()
 
-    return redirect(url_for("listar_funcionarios"))
+    return redirect(url_for("inserir_funcionario"))
 
 
 # ---------------------------------------------------------------
@@ -113,7 +104,7 @@ def editar_funcionario(id):
         funcionario = db.get(Funcionarios, id)
         if not funcionario:
             flash("Funcionário não encontrado.")
-            return redirect(url_for("listar_funcionarios"))
+            return redirect(url_for("inserir_funcionario"))
         return render_template("editar_func.html", funcionario=funcionario)
 
 
@@ -130,13 +121,13 @@ def editar_funcionario_salvar():
 
     if cargo not in CARGOS_VALIDOS:
         flash("Cargo inválido.")
-        return redirect(url_for("listar_funcionarios"))
+        return redirect(url_for("inserir_funcionario"))
 
     with Session() as db:
         funcionario = db.get(Funcionarios, id)
         if not funcionario:
             flash("Funcionário não encontrado.")
-            return redirect(url_for("listar_funcionarios"))
+            return redirect(url_for("inserir_funcionario"))
 
         # Email já usado por OUTRO funcionário?
         duplicado = (
@@ -146,7 +137,7 @@ def editar_funcionario_salvar():
         )
         if duplicado:
             flash("Esse email já pertence a outro funcionário.")
-            return redirect(url_for("listar_funcionarios"))
+            return redirect(url_for("inserir_funcionario"))
 
         funcionario.cpf = request.form.get("cpf", "").strip()
         funcionario.nome = request.form.get("nome", "").strip()
@@ -169,4 +160,4 @@ def editar_funcionario_salvar():
             session["user_name"] = funcionario.nome
             session["cargo"] = cargo
 
-    return redirect(url_for("listar_funcionarios"))
+    return redirect(url_for("inserir_funcionario"))

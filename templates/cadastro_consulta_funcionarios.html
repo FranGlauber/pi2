@@ -63,15 +63,15 @@
       <ul class="menu">
         <li><a href="{{ url_for('administracao') }}"><svg class="ico"><use href="#i-dashboard"/></svg>Dashboard</a></li>
         <li><a href="{{ url_for('cadastro_funcionarios') }}" class="ativo"><svg class="ico"><use href="#i-idcard"/></svg>Funcionários</a></li>
-        <li><a href="{{ url_for('cadastro_pacientes') }}"><svg class="ico"><use href="#i-users-solid"/></svg>Pacientes</a></li>
+        <li><a href="{{ url_for('consultar_paciente') }}"><svg class="ico"><use href="#i-users-solid"/></svg>Pacientes</a></li>
         <li><a href="{{ url_for('cadastro_exames') }}"><svg class="ico"><use href="#i-flask"/></svg>Exames</a></li>
-        <li><a href="{{ url_for('relatorios') }}"><svg class="ico"><use href="#i-chart"/></svg>Relatórios</a></li>
+        <li><a href="#"><svg class="ico"><use href="#i-chart"/></svg>Relatórios</a></li>
       </ul>
 
       <div class="menu-divisor"></div>
 
       <ul class="menu">
-        <li><a href="{{ url_for('perfil_admin') }}"><svg class="ico"><use href="#i-user-circle"/></svg>Meu perfil</a></li>
+  
         <li><a href="{{ url_for('logout') }}"><svg class="ico"><use href="#i-logout"/></svg>Sair</a></li>
       </ul>
     </aside>
@@ -107,7 +107,7 @@
       <section class="filtros">
         <div class="busca">
           <svg class="ico"><use href="#i-search"/></svg>
-          <input type="text" id="filtroBusca" placeholder="Buscar por nome, e-mail ou setor...">
+          <input type="text" id="filtroBusca" placeholder="Buscar por nome ou e-mail ...">
         </div>
 
         <div class="filtro-grupo">
@@ -118,25 +118,7 @@
           </div>
         </div>
 
-        <div class="filtro-grupo">
-          <label for="filtroStatus">Status</label>
-          <div class="select-wrap">
-            <select id="filtroStatus">
-              <option value="">Todos</option>
-              <option value="ativo">Ativo</option>
-              <option value="inativo">Inativo</option>
-            </select>
-            <svg class="ico"><use href="#i-chevron-down"/></svg>
-          </div>
-        </div>
 
-        <div class="filtro-grupo">
-          <label for="filtroSetor">Setor</label>
-          <div class="select-wrap">
-            <select id="filtroSetor"><option value="">Todos</option><option value="Laboratório">Laboratório</option><option value="Coleta">Coleta</option><option value="Recepção">Recepção</option><option value="Administração">Administração</option></select>
-            <svg class="ico"><use href="#i-chevron-down"/></svg>
-          </div>
-        </div>
 
         <button type="button" class="btn-filtrar" id="btnFiltrar">
           <svg class="ico"><use href="#i-filter"/></svg>
@@ -146,135 +128,56 @@
 
       <!-- Lista de funcionários -->
       <section class="lista">
-        <div class="lista-topo">
-          <h2><svg class="ico"><use href="#i-idcard"/></svg>Lista de Funcionários</h2>
-          <button type="button" class="btn-exportar">
-            <svg class="ico"><use href="#i-download"/></svg>
-            Exportar relatório
-          </button>
-        </div>
+
 
         <div class="tabela-scroll">
           <table>
             <thead>
               <tr>
-                <th>Nome</th>
-                <th>E-mail</th>
-                <th>Cargo</th>
-                <th>Setor</th>
+                <th>Nome</th>       
+                <th>Cargo</th>            
                 <th>Telefone</th>
-                <th>Status</th>
-                <th>Admissão</th>
+                <th>Nascimento</th>
                 <th>Ações</th>
               </tr>
             </thead>
             <tbody id="tabela">
+              {% for funcionario in funcionarios %}
+              
+              <tr>
+                <td><div class="usuario">{{funcionario.nome}}</div></td>
+                <td><span class="badge analista"><svg class="ico"><use href="#i-flask"/></svg>{{funcionario.cargo}}</span></td>
+                <td>{{funcionario.telefone}}</td>
+                <td>{{funcionario.nascimento}}</td>
+<td>
+    <div class="acoes">
 
-              <tr data-cargo="analista" data-status="ativo" data-setor="Laboratório">
-                <td><div class="usuario"><span class="avatar">FS</span>Fernanda Souza Alves</div></td>
-                <td>fernanda.alves@examlife.com.br</td>
-                <td><span class="badge analista"><svg class="ico"><use href="#i-flask"/></svg>Analista Laboratorial</span></td>
-                <td>Laboratório</td>
-                <td>(11) 98765-4321</td>
-                <td><span class="status ativo"><span>Ativo</span></span></td>
-                <td>10/03/2021</td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
+        <!-- Editar -->
+        <a href="{{ url_for('editar_funcionario', id=funcionario.id) }}"
+           class="btn-acao"
+           title="Editar">
+            <svg class="ico">
+                <use href="#i-pencil"/>
+            </svg>
+        </a>
+
+        <!-- Excluir -->
+<form action="{{ url_for('deletar_funcionario', item_id=funcionario.id) }}"
+      method="POST"
+      onsubmit="return confirm('Deseja realmente excluir este funcionário?')">
+
+    <button type="submit" class="btn-acao excluir" title="Excluir">
+        <svg class="ico">
+            <use href="#i-trash"/>
+        </svg>
+    </button>
+
+</form>
+
+    </div>
+</td>
               </tr>
-
-              <tr data-cargo="tecnico" data-status="ativo" data-setor="Coleta">
-                <td><div class="usuario"><span class="avatar">CE</span>Carlos Eduardo Martins</div></td>
-                <td>carlos.martins@examlife.com.br</td>
-                <td><span class="badge tecnico"><svg class="ico"><use href="#i-tube"/></svg>Técnico de Coleta</span></td>
-                <td>Coleta</td>
-                <td>(11) 97654-3210</td>
-                <td><span class="status ativo"><span>Ativo</span></span></td>
-                <td>15/08/2022</td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
-              </tr>
-
-              <tr data-cargo="recepcao" data-status="ativo" data-setor="Recepção">
-                <td><div class="usuario"><span class="avatar">MC</span>Mariana Costa Pereira</div></td>
-                <td>mariana.pereira@examlife.com.br</td>
-                <td><span class="badge recepcao"><svg class="ico"><use href="#i-user"/></svg>Recepcionista</span></td>
-                <td>Recepção</td>
-                <td>(11) 96543-2109</td>
-                <td><span class="status ativo"><span>Ativo</span></span></td>
-                <td>02/05/2023</td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
-              </tr>
-
-              <tr data-cargo="analista" data-status="ativo" data-setor="Laboratório">
-                <td><div class="usuario"><span class="avatar">AP</span>Ana Paula Santos</div></td>
-                <td>ana.santos@examlife.com.br</td>
-                <td><span class="badge analista"><svg class="ico"><use href="#i-flask"/></svg>Analista Laboratorial</span></td>
-                <td>Laboratório</td>
-                <td>(11) 95432-1098</td>
-                <td><span class="status ativo"><span>Ativo</span></span></td>
-                <td>21/01/2020</td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
-              </tr>
-
-              <tr data-cargo="admin" data-status="ativo" data-setor="Administração">
-                <td><div class="usuario"><span class="avatar">RL</span>Rafael Lima Costa</div></td>
-                <td>rafael.costa@examlife.com.br</td>
-                <td><span class="badge admin"><svg class="ico"><use href="#i-shield"/></svg>Administrador</span></td>
-                <td>Administração</td>
-                <td>(11) 94321-0987</td>
-                <td><span class="status ativo"><span>Ativo</span></span></td>
-                <td>05/11/2019</td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
-              </tr>
-
-              <tr data-cargo="recepcao" data-status="inativo" data-setor="Recepção">
-                <td><div class="usuario"><span class="avatar">JO</span>Juliana Oliveira Lima</div></td>
-                <td>juliana.lima@examlife.com.br</td>
-                <td><span class="badge recepcao"><svg class="ico"><use href="#i-user"/></svg>Recepcionista</span></td>
-                <td>Recepção</td>
-                <td>(11) 93210-9876</td>
-                <td><span class="status inativo"><span>Inativo</span></span></td>
-                <td>18/07/2022</td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
-              </tr>
-
-              <tr data-cargo="analista" data-status="ativo" data-setor="Laboratório">
-                <td><div class="usuario"><span class="avatar">TM</span>Thiago Mendes Ferreira</div></td>
-                <td>thiago.ferreira@examlife.com.br</td>
-                <td><span class="badge analista"><svg class="ico"><use href="#i-flask"/></svg>Analista Laboratorial</span></td>
-                <td>Laboratório</td>
-                <td>(11) 92109-8765</td>
-                <td><span class="status ativo"><span>Ativo</span></span></td>
-                <td>09/09/2021</td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
-              </tr>
-
+              {% endfor %}
             </tbody>
           </table>
         </div>
@@ -471,60 +374,7 @@
     }
 
     /* ---------- Cadastro ---------- */
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-
-      const nome = document.getElementById('nome').value.trim();
-      const cpf = document.getElementById('cpf').value;
-      const tel = document.getElementById('telefone').value;
-      const email = document.getElementById('email').value.trim();
-      const cargo = document.getElementById('cargo').value;
-      const setor = document.getElementById('setor').value;
-      const adm = document.getElementById('admissao').value;
-      const status = document.getElementById('statusConta').value;
-
-      const ok = [
-        marcar('nome', nome.split(/\s+/).filter(Boolean).length >= 2),
-        marcar('cpf', cpf.replace(/\D/g, '').length === 11),
-        marcar('telefone', tel.replace(/\D/g, '').length >= 10),
-        marcar('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)),
-        marcar('cargo', cargo !== ''),
-        marcar('setor', setor !== ''),
-        marcar('admissao', adm !== '')
-      ].every(Boolean);
-      if (!ok) return;
-
-      /* TODO (Flask): enviar para a rota de cadastro, ex.:
-         fetch('/funcionarios/cadastrar', { method: 'POST', body: JSON.stringify({...}) }) */
-
-      const c = CARGOS[cargo];
-      const partes = nome.split(/\s+/);
-      const iniciais = (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
-      const [a, m, d] = adm.split('-');
-
-      const tr = document.createElement('tr');
-      tr.dataset.cargo = cargo;
-      tr.dataset.status = status;
-      tr.dataset.setor = setor;
-      tr.innerHTML = `
-        <td><div class="usuario"><span class="avatar">${iniciais}</span>${escapar(nome)}</div></td>
-        <td>${escapar(email)}</td>
-        <td><span class="badge ${cargo}"><svg class="ico"><use href="#${c.icone}"/></svg>${c.nome}</span></td>
-        <td>${setor}</td>
-        <td>${tel}</td>
-        <td><span class="status ${status}"><span>${status === 'ativo' ? 'Ativo' : 'Inativo'}</span></span></td>
-        <td>${d}/${m}/${a}</td>
-        <td><div class="acoes">
-          <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-          <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-          <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-        </div></td>`;
-      tbody.prepend(tr);
-
-      total++;
-      aplicarFiltros();
-      fecharModal();
-    });
+    
 
     /* ---------- Filtros ---------- */
     function aplicarFiltros() {
