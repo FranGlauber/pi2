@@ -61,20 +61,18 @@
       <p class="boas-vindas">Seja bem-vindo à administração!</p>
 
       <ul class="menu">
-        <li><a href="/administracao"><svg class="ico"><use href="#i-dashboard"/></svg>Dashboard</a></li>
-        <li><a href="/cadastro_consulta_usuarios"><svg class="ico"><use href="#i-users"/></svg>Usuários</a></li>
-        <li><a href="/cadastro_consulta_funcionarios"><svg class="ico"><use href="#i-idcard"/></svg>Funcionários</a></li>
-        <li><a href="#" class="ativo"><svg class="ico"><use href="#i-users-solid"/></svg>Pacientes</a></li>
-        <li><a href="/cadastro_exames"><svg class="ico"><use href="#i-flask"/></svg>Exames</a></li>
-        <li><a href="/relatorios"><svg class="ico"><use href="#i-chart"/></svg>Relatórios</a></li>
-        <li><a href="#"><svg class="ico"><use href="#i-gear"/></svg>Configurações</a></li>
+        <li><a href="{{ url_for('administracao') }}"><svg class="ico"><use href="#i-dashboard"/></svg>Dashboard</a></li>
+        <li><a href="{{ url_for('cadastro_funcionarios') }}"><svg class="ico"><use href="#i-idcard"/></svg>Funcionários</a></li>
+        <li><a href="{{ url_for('cadastro_pacientes') }}" class="ativo"><svg class="ico"><use href="#i-users-solid"/></svg>Pacientes</a></li>
+        <li><a href="{{ url_for('cadastro_exames') }}"><svg class="ico"><use href="#i-flask"/></svg>Exames</a></li>
+        <li><a href="{{ url_for('relatorios') }}"><svg class="ico"><use href="#i-chart"/></svg>Relatórios</a></li>
       </ul>
 
       <div class="menu-divisor"></div>
 
       <ul class="menu">
-        <li><a href="/perfil_admin"><svg class="ico"><use href="#i-user-circle"/></svg>Meu perfil</a></li>
-        <li><a href="/logout"><svg class="ico"><use href="#i-logout"/></svg>Sair</a></li>
+        <li><a href="{{ url_for('perfil_admin') }}"><svg class="ico"><use href="#i-user-circle"/></svg>Meu perfil</a></li>
+        <li><a href="{{ url_for('logout') }}"><svg class="ico"><use href="#i-logout"/></svg>Sair</a></li>
       </ul>
     </aside>
 

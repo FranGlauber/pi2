@@ -3,6 +3,8 @@ from models.conexao import Base, engine
 # Importa todos os models
 from models.paciente_model import Paciente
 from models.administrador_model import Funcionarios
+from models.exame_model import Exames
+from models.coleta_model import Coletas
 
 # Cria as tabelas
 Base.metadata.create_all(bind=engine)
