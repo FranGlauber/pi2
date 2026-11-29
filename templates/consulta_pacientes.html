@@ -62,7 +62,7 @@
 
       <ul class="menu">
         <li><a href="{{ url_for('administracao') }}"><svg class="ico"><use href="#i-dashboard"/></svg>Dashboard</a></li>
-        <li><a href="{{ url_for('cadastro_funcionarios') }}"><svg class="ico"><use href="#i-idcard"/></svg>Funcionários</a></li>
+        <li><a href="{{ url_for('inserir_funcionario') }}"><svg class="ico"><use href="#i-idcard"/></svg>Funcionários</a></li>
         <li><a href="{{ url_for('consultar_paciente') }}" class="ativo"><svg class="ico"><use href="#i-users-solid"/></svg>Pacientes</a></li>
         <li><a href="{{ url_for('cadastro_exames') }}"><svg class="ico"><use href="#i-flask"/></svg>Exames</a></li>
         <li><a href="#"><svg class="ico"><use href="#i-chart"/></svg>Relatórios</a></li>
@@ -86,46 +86,14 @@
       <section class="filtros">
         <div class="busca">
           <svg class="ico"><use href="#i-search"/></svg>
-          <input type="text" id="filtroBusca" placeholder="Buscar por nome, CPF ou e-mail...">
+          <input type="text" id="filtroBusca" placeholder="Buscar por nome ...">
         </div>
 
-        <div class="filtro-grupo">
-          <label for="filtroSexo">Sexo</label>
-          <div class="select-wrap">
-            <select id="filtroSexo">
-              <option value="">Todos</option>
-              <option value="F">Feminino</option>
-              <option value="M">Masculino</option>
-              <option value="O">Outro</option>
-            </select>
-            <svg class="ico"><use href="#i-chevron-down"/></svg>
-          </div>
-        </div>
-
-        <div class="filtro-grupo">
-          <label for="filtroFaixa">Faixa etária</label>
-          <div class="select-wrap">
-            <select id="filtroFaixa">
-              <option value="">Todas</option>
-              <option value="menor">Até 17 anos</option>
-              <option value="adulto">18 a 59 anos</option>
-              <option value="idoso">60 anos ou mais</option>
-            </select>
-            <svg class="ico"><use href="#i-chevron-down"/></svg>
-          </div>
-        </div>
-
-        <div class="filtro-grupo">
-          <label for="filtroCidade">Cidade/UF</label>
-          <div class="select-wrap">
-            <select id="filtroCidade"><option value="">Todas</option><option value="Guarulhos/SP">Guarulhos/SP</option><option value="Osasco/SP">Osasco/SP</option><option value="Santo André/SP">Santo André/SP</option><option value="São Paulo/SP">São Paulo/SP</option></select>
-            <svg class="ico"><use href="#i-chevron-down"/></svg>
-          </div>
-        </div>
+        
 
         <button type="button" class="btn-filtrar" id="btnFiltrar">
-          <svg class="ico"><use href="#i-filter"/></svg>
-          Filtrar
+         
+          Buscar
         </button>
       </section>
 
@@ -133,10 +101,7 @@
       <section class="lista">
         <div class="lista-topo">
           <h2><svg class="ico"><use href="#i-users-solid" style="fill:currentColor;stroke:none"/></svg>Lista de Pacientes</h2>
-          <button type="button" class="btn-exportar">
-            <svg class="ico"><use href="#i-download"/></svg>
-            Exportar relatório
-          </button>
+ 
         </div>
 
         <div class="tabela-scroll">
@@ -144,121 +109,23 @@
             <thead>
               <tr>
                 <th>Nome</th>
-                <th>CPF</th>
-                <th>Nascimento</th>
                 <th>Sexo</th>
                 <th>Telefone</th>
-                <th>E-mail</th>
                 <th>Cidade/UF</th>
-                <th>Ações</th>
               </tr>
             </thead>
             <tbody id="tabela">
 
-              <tr data-sexo="F" data-cidade="São Paulo/SP" data-nasc="1990-03-14">
-                <td><div class="usuario"><span class="avatar">BA</span>Beatriz Almeida Rocha</div></td>
-                <td>123.456.789-01</td>
-                <td>14/03/1990</td>
-                <td><span class="badge recepcao"><svg class="ico"><use href="#i-user"/></svg>Feminino</span></td>
-                <td>(11) 98123-4567</td>
-                <td>beatriz.rocha@email.com</td>
-                <td>São Paulo/SP</td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
+              {% for paciente in pacientes %}
+              <tr>
+                <td><div class="usuario">{{paciente.nome}}</div></td>
+                <td>{{paciente.sexo}}</td>
+                <td>{{paciente.telefone}}</td>
+                <td>{{paciente.cidade}}</td>
               </tr>
+              {% endfor %}
 
-              <tr data-sexo="M" data-cidade="Guarulhos/SP" data-nasc="1985-07-22">
-                <td><div class="usuario"><span class="avatar">LF</span>Lucas Ferreira Gomes</div></td>
-                <td>234.567.890-12</td>
-                <td>22/07/1985</td>
-                <td><span class="badge tecnico"><svg class="ico"><use href="#i-user"/></svg>Masculino</span></td>
-                <td>(11) 97234-5678</td>
-                <td>lucas.gomes@email.com</td>
-                <td>Guarulhos/SP</td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
-              </tr>
-
-              <tr data-sexo="F" data-cidade="São Paulo/SP" data-nasc="1958-11-05">
-                <td><div class="usuario"><span class="avatar">HM</span>Helena Martins Souza</div></td>
-                <td>345.678.901-23</td>
-                <td>05/11/1958</td>
-                <td><span class="badge recepcao"><svg class="ico"><use href="#i-user"/></svg>Feminino</span></td>
-                <td>(11) 96345-6789</td>
-                <td>helena.souza@email.com</td>
-                <td>São Paulo/SP</td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
-              </tr>
-
-              <tr data-sexo="M" data-cidade="Osasco/SP" data-nasc="2015-02-18">
-                <td><div class="usuario"><span class="avatar">PH</span>Pedro Henrique Lima</div></td>
-                <td>456.789.012-34</td>
-                <td>18/02/2015</td>
-                <td><span class="badge tecnico"><svg class="ico"><use href="#i-user"/></svg>Masculino</span></td>
-                <td>(11) 95456-7890</td>
-                <td>pedro.lima@email.com</td>
-                <td>Osasco/SP</td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
-              </tr>
-
-              <tr data-sexo="F" data-cidade="Santo André/SP" data-nasc="1998-09-30">
-                <td><div class="usuario"><span class="avatar">CR</span>Camila Ribeiro Costa</div></td>
-                <td>567.890.123-45</td>
-                <td>30/09/1998</td>
-                <td><span class="badge recepcao"><svg class="ico"><use href="#i-user"/></svg>Feminino</span></td>
-                <td>(11) 94567-8901</td>
-                <td>camila.costa@email.com</td>
-                <td>Santo André/SP</td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
-              </tr>
-
-              <tr data-sexo="M" data-cidade="São Paulo/SP" data-nasc="1949-12-12">
-                <td><div class="usuario"><span class="avatar">RN</span>Roberto Carlos Nunes</div></td>
-                <td>678.901.234-56</td>
-                <td>12/12/1949</td>
-                <td><span class="badge tecnico"><svg class="ico"><use href="#i-user"/></svg>Masculino</span></td>
-                <td>(11) 93678-9012</td>
-                <td>roberto.nunes@email.com</td>
-                <td>São Paulo/SP</td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
-              </tr>
-
-              <tr data-sexo="F" data-cidade="Guarulhos/SP" data-nasc="2002-06-27">
-                <td><div class="usuario"><span class="avatar">ID</span>Isabela Duarte Pinto</div></td>
-                <td>789.012.345-67</td>
-                <td>27/06/2002</td>
-                <td><span class="badge recepcao"><svg class="ico"><use href="#i-user"/></svg>Feminino</span></td>
-                <td>(11) 92789-0123</td>
-                <td>isabela.pinto@email.com</td>
-                <td>Guarulhos/SP</td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
-              </tr>
+             
 
             </tbody>
           </table>

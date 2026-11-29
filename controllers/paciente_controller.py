@@ -49,7 +49,7 @@ def listar_pacientes():
     # Consultar todos os pacientes
     pacientes = db.query(Paciente).all()
     # Renderizar o HTML passando os dados
-    return render_template('pacientes.html', pacientes=pacientes)
+    return render_template('consulta_pacientes.html', pacientes=pacientes)
 
 @app.route('/paciente/deletar/<int:item_id>')
 #@login_required

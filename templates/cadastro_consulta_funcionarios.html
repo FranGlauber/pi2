@@ -63,7 +63,7 @@
       <ul class="menu">
         <li><a href="{{ url_for('administracao') }}"><svg class="ico"><use href="#i-dashboard"/></svg>Dashboard</a></li>
         <li><a href="{{ url_for('cadastro_funcionarios') }}" class="ativo"><svg class="ico"><use href="#i-idcard"/></svg>Funcionários</a></li>
-        <li><a href="{{ url_for('consultar_paciente') }}"><svg class="ico"><use href="#i-users-solid"/></svg>Pacientes</a></li>
+        <li><a href="{{ url_for('listar_pacientes') }}"><svg class="ico"><use href="#i-users-solid"/></svg>Pacientes</a></li>
         <li><a href="{{ url_for('cadastro_exames') }}"><svg class="ico"><use href="#i-flask"/></svg>Exames</a></li>
         <li><a href="#"><svg class="ico"><use href="#i-chart"/></svg>Relatórios</a></li>
       </ul>
@@ -107,28 +107,21 @@
       <section class="filtros">
         <div class="busca">
           <svg class="ico"><use href="#i-search"/></svg>
-          <input type="text" id="filtroBusca" placeholder="Buscar por nome ou e-mail ...">
+          <input type="text" id="filtroBusca" placeholder="Buscar por nome ...">
         </div>
-
-        <div class="filtro-grupo">
-          <label for="filtroCargo">Cargo</label>
-          <div class="select-wrap">
-            <select id="filtroCargo"><option value="">Todos</option><option value="analista">Analista Laboratorial</option><option value="tecnico">Técnico de Coleta</option><option value="recepcao">Recepcionista</option><option value="admin">Administrador</option></select>
-            <svg class="ico"><use href="#i-chevron-down"/></svg>
-          </div>
-        </div>
-
-
 
         <button type="button" class="btn-filtrar" id="btnFiltrar">
-          <svg class="ico"><use href="#i-filter"/></svg>
-          Filtrar
+        
+          Buscar
         </button>
       </section>
 
       <!-- Lista de funcionários -->
       <section class="lista">
-
+        <div class="lista-topo">
+          <h2><svg class="ico"><use href="#i-users-solid" style="fill:currentColor;stroke:none"/></svg>Lista de Funcionários</h2>
+ 
+        </div>
 
         <div class="tabela-scroll">
           <table>
@@ -137,7 +130,6 @@
                 <th>Nome</th>       
                 <th>Cargo</th>            
                 <th>Telefone</th>
-                <th>Nascimento</th>
                 <th>Ações</th>
               </tr>
             </thead>
@@ -148,7 +140,6 @@
                 <td><div class="usuario">{{funcionario.nome}}</div></td>
                 <td><span class="badge analista"><svg class="ico"><use href="#i-flask"/></svg>{{funcionario.cargo}}</span></td>
                 <td>{{funcionario.telefone}}</td>
-                <td>{{funcionario.nascimento}}</td>
 <td>
     <div class="acoes">
 
