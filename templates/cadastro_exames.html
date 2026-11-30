@@ -10,6 +10,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/static/cadastro_exames.css">
+
+  <style>
+    /* Mensagens de erro/sucesso vindas do servidor (flash) */
+    .aviso {
+      margin: 0 0 16px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #eaf5ef;
+      border-left: 4px solid #3f9b6d;
+      color: #1f3d2f;
+      font-size: .9rem;
+    }
+  </style>
 </head>
 <body>
 
@@ -71,7 +84,7 @@
       <div class="menu-divisor"></div>
 
       <ul class="menu">
-    
+
         <li><a href="{{ url_for('logout') }}"><svg class="ico"><use href="#i-logout"/></svg>Sair</a></li>
       </ul>
     </aside>
@@ -103,49 +116,20 @@
         </button>
       </section>
 
+      <!-- Mensagens do servidor (erros e confirmações) -->
+      {% for msg in get_flashed_messages() %}
+        <p class="aviso">{{ msg }}</p>
+      {% endfor %}
+
       <!-- Filtros -->
       <section class="filtros">
         <div class="busca">
           <svg class="ico"><use href="#i-search"/></svg>
-          <input type="text" id="filtroBusca" placeholder="Buscar por nome ou descrição do exame...">
-        </div>
-
-        <div class="filtro-grupo">
-          <label for="filtroMaterial">Material biológico</label>
-          <div class="select-wrap">
-            <select id="filtroMaterial"><option value="">Todos</option><option value="Sangue">Sangue</option><option value="Soro">Soro</option><option value="Plasma">Plasma</option><option value="Urina">Urina</option><option value="Fezes">Fezes</option><option value="Saliva">Saliva</option><option value="Swab/Secreção">Swab/Secreção</option><option value="Outro">Outro</option></select>
-            <svg class="ico"><use href="#i-chevron-down"/></svg>
-          </div>
-        </div>
-
-        <div class="filtro-grupo">
-          <label for="filtroPrazo">Prazo</label>
-          <div class="select-wrap">
-            <select id="filtroPrazo">
-              <option value="">Todos</option>
-              <option value="ate24">Até 24 horas</option>
-              <option value="1a3">De 1 a 3 dias</option>
-              <option value="mais3">Mais de 3 dias</option>
-            </select>
-            <svg class="ico"><use href="#i-chevron-down"/></svg>
-          </div>
-        </div>
-
-        <div class="filtro-grupo">
-          <label for="filtroStatus">Status</label>
-          <div class="select-wrap">
-            <select id="filtroStatus">
-              <option value="">Todos</option>
-              <option value="ativo">Ativo</option>
-              <option value="inativo">Inativo</option>
-            </select>
-            <svg class="ico"><use href="#i-chevron-down"/></svg>
-          </div>
+          <input type="text" id="filtroBusca" placeholder="Buscar pelo nome do exame...">
         </div>
 
         <button type="button" class="btn-filtrar" id="btnFiltrar">
-          <svg class="ico"><use href="#i-filter"/></svg>
-          Filtrar
+          Pesquisar
         </button>
       </section>
 
@@ -153,10 +137,6 @@
       <section class="lista">
         <div class="lista-topo">
           <h2><svg class="ico"><use href="#i-flask"/></svg>Lista de Tipos de Exames</h2>
-          <button type="button" class="btn-exportar">
-            <svg class="ico"><use href="#i-download"/></svg>
-            Exportar relatório
-          </button>
         </div>
 
         <div class="tabela-scroll">
@@ -164,123 +144,60 @@
             <thead>
               <tr>
                 <th>Exame</th>
-                <th>Descrição</th>
                 <th>Material biológico</th>
                 <th>Prazo estimado</th>
-                <th>Status</th>
                 <th>Ações</th>
               </tr>
             </thead>
             <tbody id="tabela">
 
-              <tr data-material="Sangue" data-status="ativo" data-horas="24">
-                <td><div class="usuario"><span class="avatar"><svg class="ico"><use href="#i-flask"/></svg></span>Hemograma completo</div></td>
-                <td class="desc" title="Avaliação das células do sangue: hemácias, leucócitos e plaquetas.">Avaliação das células do sangue: hemácias, leucócitos e plaquetas.</td>
-                <td><span class="badge sangue">Sangue</span></td>
-                <td>24 horas</td>
-                <td><span class="status ativo"><span>Ativo</span></span></td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
-              </tr>
+              {# Cor do selo de cada material biológico #}
+              {% set classes_material = {
+                'Sangue': 'sangue', 'Soro': 'sangue', 'Plasma': 'sangue',
+                'Urina': 'admin', 'Fezes': 'recepcao',
+                'Saliva': 'tecnico', 'Swab/Secreção': 'tecnico', 'Outro': 'analista'
+              } %}
 
-              <tr data-material="Sangue" data-status="ativo" data-horas="24">
-                <td><div class="usuario"><span class="avatar"><svg class="ico"><use href="#i-flask"/></svg></span>Glicemia em jejum</div></td>
-                <td class="desc" title="Dosagem da glicose no sangue após jejum de 8 a 12 horas.">Dosagem da glicose no sangue após jejum de 8 a 12 horas.</td>
-                <td><span class="badge sangue">Sangue</span></td>
-                <td>24 horas</td>
-                <td><span class="status ativo"><span>Ativo</span></span></td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
-              </tr>
+              {% for t in tipos %}
+              <tr>
+                <td>
+                  <div class="usuario" title="{{ t.descricao }}">
+                    <span class="avatar"><svg class="ico"><use href="#i-flask"/></svg></span>{{ t.nome }}
+                  </div>
+                </td>
+                <td><span class="badge {{ classes_material.get(t.material, 'analista') }}">{{ t.material }}</span></td>
+                <td>{{ t.prazo_texto }}</td>
+                <td>
+                  <div class="acoes">
+                    <!-- EDITAR: abre a página de edição -->
+                    <a href="{{ url_for('editar_tipo_exame', id=t.id) }}" class="btn-acao" title="Editar"
+                       style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">
+                      <svg class="ico"><use href="#i-pencil"/></svg>
+                    </a>
 
-              <tr data-material="Soro" data-status="ativo" data-horas="24">
-                <td><div class="usuario"><span class="avatar"><svg class="ico"><use href="#i-flask"/></svg></span>Colesterol total e frações</div></td>
-                <td class="desc" title="Dosagem de colesterol total, HDL, LDL e VLDL.">Dosagem de colesterol total, HDL, LDL e VLDL.</td>
-                <td><span class="badge sangue">Soro</span></td>
-                <td>24 horas</td>
-                <td><span class="status ativo"><span>Ativo</span></span></td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
+                    <!-- EXCLUIR: formulário POST com confirmação -->
+                    <form action="{{ url_for('deletar_tipo_exame', id=t.id) }}" method="POST"
+                          style="display:inline-flex;margin:0;"
+                          onsubmit="return confirm('Tem certeza que deseja excluir o exame {{ t.nome|e }}?');">
+                      <button type="submit" class="btn-acao excluir" title="Excluir">
+                        <svg class="ico"><use href="#i-trash"/></svg>
+                      </button>
+                    </form>
+                  </div>
+                </td>
               </tr>
-
-              <tr data-material="Urina" data-status="ativo" data-horas="24">
-                <td><div class="usuario"><span class="avatar"><svg class="ico"><use href="#i-flask"/></svg></span>Urina tipo I (EAS)</div></td>
-                <td class="desc" title="Análise física, química e microscópica da urina.">Análise física, química e microscópica da urina.</td>
-                <td><span class="badge admin">Urina</span></td>
-                <td>24 horas</td>
-                <td><span class="status ativo"><span>Ativo</span></span></td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
+              {% else %}
+              <tr class="linha-vazia">
+                <td colspan="4">Nenhum tipo de exame cadastrado.</td>
               </tr>
-
-              <tr data-material="Fezes" data-status="ativo" data-horas="48">
-                <td><div class="usuario"><span class="avatar"><svg class="ico"><use href="#i-flask"/></svg></span>Parasitológico de fezes</div></td>
-                <td class="desc" title="Pesquisa de ovos e parasitas intestinais.">Pesquisa de ovos e parasitas intestinais.</td>
-                <td><span class="badge recepcao">Fezes</span></td>
-                <td>48 horas</td>
-                <td><span class="status ativo"><span>Ativo</span></span></td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
-              </tr>
-
-              <tr data-material="Soro" data-status="ativo" data-horas="48">
-                <td><div class="usuario"><span class="avatar"><svg class="ico"><use href="#i-flask"/></svg></span>TSH</div></td>
-                <td class="desc" title="Dosagem do hormônio estimulante da tireoide.">Dosagem do hormônio estimulante da tireoide.</td>
-                <td><span class="badge sangue">Soro</span></td>
-                <td>2 dias</td>
-                <td><span class="status ativo"><span>Ativo</span></span></td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
-              </tr>
-
-              <tr data-material="Swab/Secreção" data-status="inativo" data-horas="120">
-                <td><div class="usuario"><span class="avatar"><svg class="ico"><use href="#i-flask"/></svg></span>Cultura de secreção</div></td>
-                <td class="desc" title="Identificação de microrganismos e teste de sensibilidade a antibióticos.">Identificação de microrganismos e teste de sensibilidade a antibióticos.</td>
-                <td><span class="badge tecnico">Swab/Secreção</span></td>
-                <td>5 dias</td>
-                <td><span class="status inativo"><span>Inativo</span></span></td>
-                <td><div class="acoes">
-                  <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-                  <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-                  <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-                </div></td>
-              </tr>
+              {% endfor %}
 
             </tbody>
           </table>
         </div>
 
         <div class="lista-rodape">
-          <span class="contador" id="contador">Mostrando 1 a 7 de 42 exames</span>
-          <div class="paginacao">
-            <button type="button" aria-label="Anterior"><svg class="ico"><use href="#i-chevron-left"/></svg></button>
-            <button type="button" class="atual">1</button>
-            <button type="button">2</button>
-            <button type="button">3</button>
-            <button type="button">4</button>
-            <button type="button">5</button>
-            <button type="button" class="reticencias">...</button>
-            <button type="button">6</button>
-            <button type="button" aria-label="Próxima"><svg class="ico"><use href="#i-chevron-right"/></svg></button>
-          </div>
+          <span class="contador" id="contador">Mostrando {{ tipos|length }} de {{ tipos|length }} exames</span>
         </div>
       </section>
 
@@ -304,11 +221,11 @@
         </button>
       </div>
 
-      <form id="formExame" method="POST" action="{{ url_for('criar_exame') }}" novalidate>
+      <form id="formExame" method="POST" action="{{ url_for('criar_tipo_exame') }}" novalidate>
 
         <div class="campo">
           <label for="nome">Nome do exame</label>
-          <input type="text" id="nome" name="nome" placeholder="Ex.: Hemograma completo" autocomplete="off">
+          <input type="text" id="nome" name="nome" placeholder="Ex.: Hemograma completo" maxlength="150" autocomplete="off">
           <span class="msg-erro">Informe o nome do exame.</span>
         </div>
 
@@ -323,14 +240,9 @@
           <div class="select-wrap">
             <select id="material" name="material">
               <option value="">Selecione</option>
-              <option value="Sangue">Sangue</option>
-              <option value="Soro">Soro</option>
-              <option value="Plasma">Plasma</option>
-              <option value="Urina">Urina</option>
-              <option value="Fezes">Fezes</option>
-              <option value="Saliva">Saliva</option>
-              <option value="Swab/Secreção">Swab/Secreção</option>
-              <option value="Outro">Outro</option>
+              {% for m in materiais %}
+                <option value="{{ m }}">{{ m }}</option>
+              {% endfor %}
             </select>
             <svg class="ico"><use href="#i-chevron-down"/></svg>
           </div>
@@ -339,46 +251,12 @@
 
         <div class="linha-dupla">
           <div class="campo">
-            <label for="prazo">Prazo estimado para resultado</label>
+            <label for="prazo">Prazo estimado para resultado (dias)</label>
             <div class="linha-prazo">
-              <input type="number" id="prazo" name="prazo" min="1" max="365" placeholder="Ex.: 24">
-              <div class="select-wrap">
-                <select id="prazoUnidade" name="prazoUnidade" aria-label="Unidade do prazo">
-                  <option value="horas">Horas</option>
-                  <option value="dias">Dias</option>
-                </select>
-                <svg class="ico"><use href="#i-chevron-down"/></svg>
-              </div>
+              <input type="number" id="prazo" name="prazo" min="1" max="365" placeholder="Ex.: 3" autocomplete="off">
             </div>
-            <span class="msg-erro">Informe um prazo válido.</span>
+            <span class="msg-erro">Informe um prazo entre 1 e 365 dias.</span>
           </div>
-
-          <div class="campo">
-            <label for="statusExame">Status</label>
-            <div class="select-wrap">
-              <select id="statusExame" name="statusExame">
-                <option value="ativo">Ativo</option>
-                <option value="inativo">Inativo</option>
-              </select>
-              <svg class="ico"><use href="#i-chevron-down"/></svg>
-            </div>
-          </div>
-
-        <div class="campo">
-          <label for="nomePaciente">Paciente</label>
-          <input type="text" id="nomePaciente" list="listaPacientes"
-                placeholder="Digite para buscar o paciente" autocomplete="off">
-
-          <datalist id="listaPacientes">
-            {% for p in pacientes %}
-              <option value="{{ p.nome }}" data-id="{{ p.id }}"></option>
-            {% endfor %}
-          </datalist>
-
-          <!-- Este campo escondido é o que vai para o banco -->
-          <input type="hidden" id="pacienteId" name="paciente_id">
-
-          <span class="msg-erro">Selecione um paciente cadastrado.</span>
         </div>
 
         <div class="modal-acoes">
@@ -388,28 +266,7 @@
       </form>
     </div>
   </div>
-  <script>
-    const campoPaciente = document.getElementById("nomePaciente");
-    const campoId = document.getElementById("pacienteId");
-    const opcoes = document.querySelectorAll("#listaPacientes option");
 
-    campoPaciente.addEventListener("input", function () {
-        campoId.value = "";
-        opcoes.forEach(function (op) {
-            if (op.value === campoPaciente.value) {
-                campoId.value = op.dataset.id;
-            }
-        });
-    });
-
-    document.getElementById("formExame").addEventListener("submit", function (e) {
-        if (!campoId.value) {
-            e.preventDefault();
-            campoPaciente.closest(".campo").classList.add("erro");
-            campoPaciente.focus();
-        }
-    });
-  </script>
   <script>
     /* ---------- Menu hambúrguer ---------- */
     document.getElementById('btnHamburguer').addEventListener('click', () =>
@@ -437,126 +294,56 @@
     overlay.addEventListener('click', e => { if (e.target === overlay) fecharModal(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
 
-    /* Cor do selo de cada material biológico */
-    const MATERIAL_CLASSE = {
-      'Sangue': 'sangue', 'Soro': 'sangue', 'Plasma': 'sangue',
-      'Urina': 'admin', 'Fezes': 'recepcao',
-      'Saliva': 'tecnico', 'Swab/Secreção': 'tecnico', 'Outro': 'analista'
-    };
-
-    let total = 42;
-    const tbody = document.getElementById('tabela');
-    const contador = document.getElementById('contador');
-
+    /* ---------- Validação do formulário (o envio só acontece se tudo estiver válido) ---------- */
     function marcar(id, valido) {
       document.getElementById(id).closest('.campo').classList.toggle('erro', !valido);
       return valido;
     }
-    function escapar(t) {
-      const d = document.createElement('div');
-      d.textContent = t;
-      return d.innerHTML;
-    }
 
-    /* ---------- Cadastro ---------- */
     form.addEventListener('submit', e => {
-      e.preventDefault();
+      const prazo = Number(document.getElementById('prazo').value);
 
-      const nome = document.getElementById('nome').value.trim();
-      const descricao = document.getElementById('descricao').value.trim();
-      const material = document.getElementById('material').value;
-      const prazo = parseInt(document.getElementById('prazo').value, 10);
-      const unidade = document.getElementById('prazoUnidade').value;
-      const status = document.getElementById('statusExame').value;
+      const nomeOk  = marcar('nome', document.getElementById('nome').value.trim() !== '');
+      const descOk  = marcar('descricao', document.getElementById('descricao').value.trim() !== '');
+      const matOk   = marcar('material', document.getElementById('material').value !== '');
+      const prazoOk = marcar('prazo', Number.isInteger(prazo) && prazo >= 1 && prazo <= 365);
 
-      const ok = [
-        marcar('nome', nome.length >= 3),
-        marcar('descricao', descricao.length >= 5),
-        marcar('material', material !== ''),
-        marcar('prazo', Number.isInteger(prazo) && prazo >= 1 && prazo <= 365)
-      ].every(Boolean);
-      if (!ok) return;
-
-      /* TODO (Flask): enviar para a rota de cadastro, ex.:
-         fetch('/exames/cadastrar', { method: 'POST', body: JSON.stringify({ nome, descricao, material, prazo, unidade, status }) }) */
-
-      const prazoTxt = unidade === 'horas' ? `${prazo} horas` : `${prazo} dia${prazo > 1 ? 's' : ''}`;
-
-      const tr = document.createElement('tr');
-      tr.dataset.material = material;
-      tr.dataset.status = status;
-      tr.dataset.horas = unidade === 'horas' ? prazo : prazo * 24;
-      tr.innerHTML = `
-        <td><div class="usuario"><span class="avatar"><svg class="ico"><use href="#i-flask"/></svg></span>${escapar(nome)}</div></td>
-        <td class="desc" title="${escapar(descricao)}">${escapar(descricao)}</td>
-        <td><span class="badge ${MATERIAL_CLASSE[material]}">${material}</span></td>
-        <td>${prazoTxt}</td>
-        <td><span class="status ${status}"><span>${status === 'ativo' ? 'Ativo' : 'Inativo'}</span></span></td>
-        <td><div class="acoes">
-          <button class="btn-acao" title="Visualizar"><svg class="ico"><use href="#i-eye"/></svg></button>
-          <button class="btn-acao" title="Editar"><svg class="ico"><use href="#i-pencil"/></svg></button>
-          <button class="btn-acao excluir" title="Excluir"><svg class="ico"><use href="#i-trash"/></svg></button>
-        </div></td>`;
-      tbody.prepend(tr);
-
-      total++;
-      aplicarFiltros();
-      fecharModal();
+      if (!(nomeOk && descOk && matOk && prazoOk)) {
+        e.preventDefault();   // bloqueia o envio se algo estiver inválido
+      }
     });
 
-    /* ---------- Filtros ---------- */
+    /* ---------- Busca pelo nome do exame ---------- */
+    const tbody = document.getElementById('tabela');
+    const contador = document.getElementById('contador');
+    const total = Number('{{ tipos|length }}');
+
     function aplicarFiltros() {
       const busca = document.getElementById('filtroBusca').value.trim().toLowerCase();
-      const material = document.getElementById('filtroMaterial').value;
-      const prazo = document.getElementById('filtroPrazo').value;
-      const status = document.getElementById('filtroStatus').value;
 
       let visiveis = 0;
       tbody.querySelectorAll('tr:not(.linha-vazia)').forEach(tr => {
-        const h = Number(tr.dataset.horas);
-        const prazoOk = !prazo ||
-          (prazo === 'ate24' && h <= 24) ||
-          (prazo === '1a3' && h > 24 && h <= 72) ||
-          (prazo === 'mais3' && h > 72);
-        const mostrar =
-          (!busca || tr.textContent.toLowerCase().includes(busca)) &&
-          (!material || tr.dataset.material === material) &&
-          prazoOk &&
-          (!status || tr.dataset.status === status);
+        const mostrar = !busca || tr.textContent.toLowerCase().includes(busca);
         tr.style.display = mostrar ? '' : 'none';
         if (mostrar) visiveis++;
       });
 
+      // Linha "nenhum resultado" (só quando existem exames, mas nenhum bate com a busca)
       let vazia = tbody.querySelector('.linha-vazia');
-      if (!visiveis && !vazia) {
+      if (total > 0 && !visiveis && !vazia) {
         vazia = document.createElement('tr');
         vazia.className = 'linha-vazia';
-        vazia.innerHTML = '<td colspan="6">Nenhum exame encontrado.</td>';
+        vazia.innerHTML = '<td colspan="4">Nenhum exame encontrado.</td>';
         tbody.appendChild(vazia);
-      } else if (visiveis && vazia) {
+      } else if (total > 0 && visiveis && vazia) {
         vazia.remove();
       }
 
-      contador.textContent = visiveis
-        ? `Mostrando 1 a ${visiveis} de ${total} exames`
-        : `Mostrando 0 de ${total} exames`;
+      contador.textContent = `Mostrando ${visiveis} de ${total} exames`;
     }
 
     document.getElementById('btnFiltrar').addEventListener('click', aplicarFiltros);
     document.getElementById('filtroBusca').addEventListener('input', aplicarFiltros);
-    ['filtroMaterial', 'filtroPrazo', 'filtroStatus'].forEach(id =>
-      document.getElementById(id).addEventListener('change', aplicarFiltros));
-
-    /* ---------- Excluir (remove a linha da tela) ---------- */
-    tbody.addEventListener('click', e => {
-      const btn = e.target.closest('.btn-acao.excluir');
-      if (!btn) return;
-      if (confirm('Deseja realmente excluir este tipo de exame?')) {
-        btn.closest('tr').remove();
-        total--;
-        aplicarFiltros();
-      }
-    });
   </script>
 </body>
 </html>

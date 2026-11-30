@@ -12,12 +12,14 @@ from models.administrador_model import *
 from models.paciente_model import *
 from models.exame_model import *
 from models.coleta_model import *
+from models.tipo_exame_model import *
 
 # CONTROLLERS
 from controllers.administrador_controller import *
 from controllers.paciente_controller import *
 from controllers.exame_controller import *
 from controllers.coleta_controller import *
+from controllers.tipo_exame_controller import *
 
 
 # Mapeia cada cargo para a rota do seu dashboard.
@@ -118,10 +120,6 @@ def cadastro_funcionarios():
 @app.route("/consultar_pacientes")
 def consultar_paciente():
     return render_template("consulta_pacientes.html")
-
-@app.route("/cadastro_exames")
-def cadastro_exames():
-    return render_template("cadastro_exames.html")
 
 @app.route("/relatorios")
 def relatorios():
