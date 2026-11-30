@@ -4,7 +4,7 @@ from models.conexao import Base, engine
 from models.paciente_model import Paciente
 from models.administrador_model import Funcionarios
 from models.exame_model import Exames
-from models.coleta_model import Coletas
+from models.tipo_coleta_model import Coletas
 from models.tipo_exame_model import TipoExame
 
 # Cria as tabelas

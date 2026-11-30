@@ -11,7 +11,7 @@ from models.conexao import Base, Session, engine
 from models.administrador_model import *
 from models.paciente_model import *
 from models.exame_model import *
-from models.coleta_model import *
+from models.tipo_coleta_model import *
 from models.tipo_exame_model import *
 
 # CONTROLLERS
@@ -165,7 +165,6 @@ def registrar_coletas():
 @cargo_required("tecnico", "administrador")
 def coletas_realizadas():
     return render_template("coletas_realizadas.html")
-
 
 @app.route("/perfil_tecnico")
 @cargo_required("tecnico", "administrador")
