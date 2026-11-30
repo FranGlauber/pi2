@@ -77,8 +77,8 @@
         <div class="data-topo">
           <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
           <div>
-            <strong>20 de outubro de 2026</strong>
-            <span>Sexta-feira</span>
+            <strong>{{ data_extenso }}</strong>
+            <span>{{ dia_semana }}</span>
           </div>
         </div>
       </section>
@@ -120,10 +120,7 @@
         <div class="filtro-grupo largo">
           <label for="filtroExame">Exame</label>
           <div class="select-wrap">
-            <select id="filtroExame">
-              <option value="todos">Todos</option>
-              <option>Hemograma</option><option>Glicemia</option><option>Colesterol total</option><option>TGO (AST)</option><option>Creatinina</option><option>Ureia</option>
-            </select>
+            <select id="filtroExame"><option value="todos">Todos</option>{% for tipo in tipos_exame %}<option value="{{ tipo }}">{{ tipo }}</option>{% endfor %}</select>
           </div>
         </div>
 
@@ -137,19 +134,19 @@
       <section class="stats">
         <div class="stat">
           <div class="stat-icone"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L5 19a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-10V3M8 15h8"/></svg></div>
-          <div class="stat-texto"><strong>48</strong><span>Exames realizados</span><small>no período selecionado</small></div>
+          <div class="stat-texto"><strong>{{ total_exames }}</strong><span>Exames realizados</span><small>no período selecionado</small></div>
         </div>
         <div class="stat">
           <div class="stat-icone"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-          <div class="stat-texto"><strong>08</strong><span>Em análise</span><small>aguardando liberação</small></div>
+          <div class="stat-texto"><strong>{{ total_analise }}</strong><span>Em análise</span><small>aguardando liberação</small></div>
         </div>
         <div class="stat">
           <div class="stat-icone"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></div>
-          <div class="stat-texto"><strong>36</strong><span>Liberados</span><small>com resultados disponíveis</small></div>
+          <div class="stat-texto"><strong>{{ total_liberados }}</strong><span>Liberados</span><small>com resultados disponíveis</small></div>
         </div>
         <div class="stat">
           <div class="stat-icone"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></div>
-          <div class="stat-texto"><strong>04</strong><span>Laudos emitidos</span><small>aguardando assinatura</small></div>
+          <div class="stat-texto"><strong>{{ total_laudos }}</strong><span>Laudos emitidos</span><small>aguardando assinatura</small></div>
         </div>
       </section>
 
@@ -178,67 +175,42 @@
                   <th>Ações</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr data-status="liberado">
-                  <td><div class="paciente"><span class="avatar">MA</span><div><strong>Maria Aparecida Silva</strong><small>123.456.789-00</small></div></div></td>
-                  <td><div class="chips"><span>Hemograma</span></div></td>
-                  <td><span class="material"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>Sangue</span></td>
-                  <td class="data">10/09/2026<br>08:35</td>
-                  <td class="data">10/09/2026<br>11:20</td>
-                  <td><span class="status liberado">Liberado</span></td>
-                  <td><a href="#" class="btn-contorno pequeno"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Visualizar<svg class="seta" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a></td>
-                </tr>
-                <tr data-status="liberado">
-                  <td><div class="paciente"><span class="avatar">JS</span><div><strong>João Ferreira Santos</strong><small>987.654.321-00</small></div></div></td>
-                  <td><div class="chips"><span>Glicemia</span></div></td>
-                  <td><span class="material"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>Sangue</span></td>
-                  <td class="data">10/09/2026<br>08:50</td>
-                  <td class="data">10/09/2026<br>10:15</td>
-                  <td><span class="status liberado">Liberado</span></td>
-                  <td><a href="#" class="btn-contorno pequeno"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Visualizar<svg class="seta" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a></td>
-                </tr>
-                <tr data-status="analise">
-                  <td><div class="paciente"><span class="avatar">CA</span><div><strong>Carla Mendes Oliveira</strong><small>456.789.123-00</small></div></div></td>
-                  <td><div class="chips"><span>Colesterol total</span></div></td>
-                  <td><span class="material"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>Sangue</span></td>
-                  <td class="data">10/09/2026<br>09:10</td>
-                  <td class="data">10/09/2026<br>11:05</td>
-                  <td><span class="status analise">Em análise</span></td>
-                  <td><a href="#" class="btn-contorno pequeno"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Visualizar<svg class="seta" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a></td>
-                </tr>
-                <tr data-status="aguardando">
-                  <td><div class="paciente"><span class="avatar">PL</span><div><strong>Paulo Henrique Lima</strong><small>789.123.456-00</small></div></div></td>
-                  <td><div class="chips"><span>TGO (AST)</span></div></td>
-                  <td><span class="material"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>Sangue</span></td>
-                  <td class="data">10/09/2026<br>09:30</td>
-                  <td class="data">-</td>
-                  <td><span class="status aguardando">Aguardando</span></td>
-                  <td><a href="#" class="btn-contorno pequeno"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Visualizar<svg class="seta" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a></td>
-                </tr>
-                <tr data-status="liberado">
-                  <td><div class="paciente"><span class="avatar">FS</span><div><strong>Fernanda Souza Alves</strong><small>321.654.987-00</small></div></div></td>
-                  <td><div class="chips"><span>Creatinina</span></div></td>
-                  <td><span class="material"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>Sangue</span></td>
-                  <td class="data">10/09/2026<br>10:00</td>
-                  <td class="data">10/09/2026<br>14:45</td>
-                  <td><span class="status liberado">Liberado</span></td>
-                  <td><a href="#" class="btn-contorno pequeno"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Visualizar<svg class="seta" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a></td>
-                </tr>
-                <tr data-status="emanalise">
-                  <td><div class="paciente"><span class="avatar">RL</span><div><strong>Rafael Lima Costa</strong><small>654.321.987-00</small></div></div></td>
-                  <td><div class="chips"><span>Ureia</span></div></td>
-                  <td><span class="material"><svg viewBox="0 0 24 24"><path d="M8 3h8M9 3v13a3 3 0 0 0 6 0V3M9 9h6"/></svg>Urina</span></td>
-                  <td class="data">10/09/2026<br>10:25</td>
-                  <td class="data">-</td>
-                  <td><span class="status emanalise">Em análise</span></td>
-                  <td><a href="#" class="btn-contorno pequeno"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Visualizar<svg class="seta" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a></td>
-                </tr>
-              </tbody>
+
+<tbody>
+    {% for item in historico %}
+    <tr data-status="{{ item.status }}" data-exame="{{ item.exame|lower }}">
+        <td>
+            <div class="paciente">
+                <span class="avatar">{{ item.iniciais }}</span>
+                <div>
+                    <strong>{{ item.paciente }}</strong>
+                    <small>{{ item.cpf or 'CPF n?o informado' }}</small>
+                </div>
+            </div>
+        </td>
+        <td><div class="chips"><span>{{ item.exame }}</span></div></td>
+        <td><span class="material">{{ item.material }}</span></td>
+        <td class="data">{{ item.data_coleta }}<br>{{ item.hora_coleta }}</td>
+        <td class="data">{{ item.data_resultado }}<br>{{ item.hora_resultado }}</td>
+        <td><span class="status {{ item.status }}">{{ item.status_texto }}</span></td>
+        <td>
+            <a href="#" class="btn-contorno pequeno">Visualizar</a>
+        </td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="7" style="text-align:center;padding:24px">
+            Nenhum exame encontrado no hist?rico.
+        </td>
+    </tr>
+    {% endfor %}
+</tbody>
+
             </table>
           </div>
 
           <div class="paginacao">
-            <span>Mostrando 1 a 6 de 48 exames realizados</span>
+            <span>Mostrando {{ historico|length }} de {{ total_exames }} exames realizados</span>
             <div class="paginas">
               <button aria-label="Anterior">&lsaquo;</button>
               <button class="ativa">1</button>
@@ -258,7 +230,7 @@
           <h3><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Filtros rápidos</h3>
 
           <h4 class="sub">Status</h4>
-          <ul class="lista-qf" id="listaQf"><li><button class="qf ativo" data-valor="todos"><span class="ponto-icone "><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg></span><span class="rotulo">Todos</span><b class="">48</b></button></li><li><button class="qf" data-valor="liberado"><span class="ponto-icone verde"><svg viewBox="0 0 24 24" class="preenchido"><circle cx="12" cy="12" r="6"/></svg></span><span class="rotulo">Liberados</span><b class="">36</b></button></li><li><button class="qf" data-valor="analise"><span class="ponto-icone azul"><svg viewBox="0 0 24 24" class="preenchido"><circle cx="12" cy="12" r="6"/></svg></span><span class="rotulo">Em análise</span><b class="azul">8</b></button></li><li><button class="qf" data-valor="aguardando"><span class="ponto-icone roxo"><svg viewBox="0 0 24 24" class="preenchido"><circle cx="12" cy="12" r="6"/></svg></span><span class="rotulo">Aguardando</span><b class="roxo">4</b></button></li><li><button class="qf" data-valor="cancelado"><span class="ponto-icone cinza"><svg viewBox="0 0 24 24" class="preenchido"><circle cx="12" cy="12" r="6"/></svg></span><span class="rotulo">Cancelados</span><b class="cinza">0</b></button></li></ul>
+          <ul class="lista-qf" id="listaQf"><li><button class="qf ativo" data-valor="todos"><span class="ponto-icone "><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg></span><span class="rotulo">Todos</span><b class="">{{ total_exames }}</b></button></li><li><button class="qf" data-valor="liberado"><span class="ponto-icone verde"><svg viewBox="0 0 24 24" class="preenchido"><circle cx="12" cy="12" r="6"/></svg></span><span class="rotulo">Liberados</span><b class="">{{ total_liberados }}</b></button></li><li><button class="qf" data-valor="analise"><span class="ponto-icone azul"><svg viewBox="0 0 24 24" class="preenchido"><circle cx="12" cy="12" r="6"/></svg></span><span class="rotulo">Em análise</span><b class="azul">{{ total_analise }}</b></button></li><li><button class="qf" data-valor="aguardando"><span class="ponto-icone roxo"><svg viewBox="0 0 24 24" class="preenchido"><circle cx="12" cy="12" r="6"/></svg></span><span class="rotulo">Aguardando</span><b class="roxo">{{ total_aguardando }}</b></button></li><li><button class="qf" data-valor="cancelado"><span class="ponto-icone cinza"><svg viewBox="0 0 24 24" class="preenchido"><circle cx="12" cy="12" r="6"/></svg></span><span class="rotulo">Cancelados</span><b class="cinza">{{ total_cancelados }}</b></button></li></ul>
 
           <h4 class="sub com-icone"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Período</h4>
           <div class="select-wrap">
@@ -271,10 +243,7 @@
 
           <h4 class="sub com-icone"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L5 19a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-10V3M8 15h8"/></svg>Exame</h4>
           <div class="select-wrap">
-            <select id="qfExame">
-              <option value="todos">Todos</option>
-              <option>Hemograma</option><option>Glicemia</option><option>Colesterol total</option><option>TGO (AST)</option><option>Creatinina</option><option>Ureia</option>
-            </select>
+            <select id="qfExame"><option value="todos">Todos</option>{% for tipo in tipos_exame %}<option value="{{ tipo }}">{{ tipo }}</option>{% endfor %}</select>
           </div>
 
           <div class="dica">

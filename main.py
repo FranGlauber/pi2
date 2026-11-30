@@ -1,6 +1,8 @@
-﻿import re
+from datetime import datetime
+import re
 import os
 from flask import Flask, render_template, request, redirect, url_for, session, flash
+from sqlalchemy.orm import selectinload
 from werkzeug.security import check_password_hash
 
 # Segurança e autenticação
@@ -14,6 +16,9 @@ from models.paciente_model import *
 from models.exame_model import *
 from models.tipo_coleta_model import *
 from models.tipo_exame_model import *
+from models.coleta_model import Coleta
+from models.resultado_model import ResultadoExame
+from models.laudo_model import Laudo
 
 # CONTROLLERS
 from controllers.administrador_controller import *
@@ -205,9 +210,136 @@ def emissao_laudos():
 @app.route("/historico_exames")
 @cargo_required("analista", "administrador")
 def historico_exames():
-    return render_template("historico_exames.html")
+    try:
+        with Session() as db:
+            exames = (
+                db.query(Exames)
+                .options(
+                    joinedload(Exames.paciente),
+                    joinedload(Exames.tipo),
+                    selectinload(Exames.coletas),
+                )
+                .order_by(Exames.data_solicitacao.desc(), Exames.id.desc())
+                .all()
+            )
 
+            historico = []
 
+            for exame in exames:
+                paciente = exame.paciente
+                tipo = exame.tipo
+
+                coletas = sorted(
+                    exame.coletas,
+                    key=lambda item: (item.data_coleta or datetime.min, item.id),
+                    reverse=True,
+                )
+                coleta = coletas[0] if coletas else None
+
+                resultado = (
+                    db.query(ResultadoExame)
+                    .filter(ResultadoExame.exame_id == exame.id)
+                    .first()
+                )
+
+                laudo = None
+                if resultado:
+                    laudo = (
+                        db.query(Laudo)
+                        .filter(Laudo.resultado_id == resultado.id)
+                        .first()
+                    )
+
+                status_exame = (exame.status or "").lower()
+
+                if status_exame in ("cancelado", "cancelada"):
+                    status = "cancelado"
+                    status_texto = "Cancelado"
+                elif resultado and resultado.status == "liberado":
+                    status = "liberado"
+                    status_texto = "Liberado"
+                elif resultado or status_exame == "em_andamento":
+                    status = "analise"
+                    status_texto = "Em an?lise"
+                else:
+                    status = "aguardando"
+                    status_texto = "Aguardando"
+
+                data_coleta = coleta.data_coleta if coleta else None
+                data_resultado = None
+                if resultado:
+                    data_resultado = resultado.atualizado_em or resultado.criado_em
+
+                nome = paciente.nome if paciente else "Paciente n?o identificado"
+                partes_nome = nome.split()
+                iniciais = (
+                    (partes_nome[0][0] + partes_nome[-1][0]).upper()
+                    if len(partes_nome) > 1
+                    else nome[:2].upper()
+                )
+
+                historico.append({
+                    "exame_id": exame.id,
+                    "coleta_id": coleta.id if coleta else "",
+                    "paciente": nome,
+                    "cpf": paciente.cpf if paciente else "",
+                    "iniciais": iniciais,
+                    "exame": tipo.nome if tipo else "Exame n?o identificado",
+                    "material": coleta.material if coleta and coleta.material else "N?o informado",
+                    "data_coleta": data_coleta.strftime("%d/%m/%Y") if data_coleta else "-",
+                    "hora_coleta": data_coleta.strftime("%H:%M") if data_coleta else "",
+                    "data_resultado": data_resultado.strftime("%d/%m/%Y") if data_resultado else "-",
+                    "hora_resultado": data_resultado.strftime("%H:%M") if data_resultado else "",
+                    "status": status,
+                    "status_texto": status_texto,
+                    "laudo_status": laudo.status if laudo else "",
+                })
+
+            tipos_exame = sorted({
+                item["exame"] for item in historico
+                if item["exame"] != "Exame n?o identificado"
+            })
+
+            hoje = datetime.now()
+            meses = [
+                "janeiro", "fevereiro", "mar?o", "abril", "maio", "junho",
+                "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"
+            ]
+            dias = [
+                "segunda-feira", "ter?a-feira", "quarta-feira", "quinta-feira",
+                "sexta-feira", "s?bado", "domingo"
+            ]
+            data_extenso = f"{hoje.day} de {meses[hoje.month - 1]} de {hoje.year}"
+            dia_semana = dias[hoje.weekday()]
+
+            return render_template(
+                "historico_exames.html",
+                historico=historico,
+                data_extenso=data_extenso,
+                dia_semana=dia_semana,
+                total_exames=len(historico),
+                total_analise=sum(1 for item in historico if item["status"] == "analise"),
+                total_liberados=sum(1 for item in historico if item["status"] == "liberado"),
+                total_aguardando=sum(1 for item in historico if item["status"] == "aguardando"),
+                total_cancelados=sum(1 for item in historico if item["status"] == "cancelado"),
+                total_laudos=sum(1 for item in historico if item["laudo_status"] in ("emitido", "validado")),
+                tipos_exame=tipos_exame,
+            )
+
+    except Exception:
+        app.logger.exception("Erro ao carregar o hist?rico de exames.")
+        flash("N?o foi poss?vel carregar o hist?rico de exames.", "erro")
+        return render_template(
+            "historico_exames.html",
+            historico=[],
+            total_exames=0,
+            total_analise=0,
+            total_liberados=0,
+            total_aguardando=0,
+            total_cancelados=0,
+            total_laudos=0,
+            tipos_exame=[],
+        )
 @app.route("/perfil_analista")
 @cargo_required("analista", "administrador")
 def perfil_analista():
