@@ -40,7 +40,7 @@ def criar_paciente():
  # Adiciona o novo paciente ao banco de dados
  db.add(new_paciente)
  db.commit()
- return render_template('pacientes.html', pacientes=db.query(Paciente).all())
+ return render_template('dashboard_recepcao.html', pacientes=db.query(Paciente).all())
 
 @app.route("/paciente/lista")
 #@login_required
@@ -59,7 +59,7 @@ def deletar_paciente(item_id):
     if item:
         db.delete(item) # Deleta o item
         db.commit()
-    return render_template('pacientes.html', pacientes=db.query(Paciente).all())
+    return render_template('dashboard_recepcao.html', pacientes=db.query(Paciente).all())
 
 @app.route("/paciente/editar/<int:id>")
 #@login_required
@@ -96,6 +96,6 @@ def editar_paciente_salvar():
         paciente.obs = obs
 
         db.commit()
-        return render_template("pacientes.html", pacientes=db.query(Paciente).all())
+        return render_template("dashboard_recepcao.html", pacientes=db.query(Paciente).all())
 
 

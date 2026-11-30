@@ -146,18 +146,6 @@ def pacientes():
     return render_template("pacientes.html")
 
 
-@app.route("/solicitar_exames")
-@cargo_required("recepcionista", "administrador")
-def solicitar_exames():
-    return render_template("solicitar_exames.html")
-
-
-@app.route("/situacao_exames")
-@cargo_required("recepcionista", "administrador")
-def situacao_exames():
-    return render_template("situacao_exames.html")
-
-
 # ---------------------------------------------------------------
 # TÉCNICO
 # ---------------------------------------------------------------
