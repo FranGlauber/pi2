@@ -5,3 +5,25 @@ venv/
 *.db
 *.sqlite
 *.sqlite3
+
+# Ambientes virtuais
+.venv/
+venv/
+
+# Backups e arquivos temporarios
+backups/
+*.bak
+*.log
+
+# Configuracoes locais e segredos
+.env
+.env.*
+
+# Cache Python
+__pycache__/
+*.py[cod]
+
+# Bancos de dados locais
+*.db
+*.sqlite
+*.sqlite3

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar exame · ExamLife</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='situacao_exames.css') }}">
+
+  <style>
+    /* Estilos só do formulário de edição. Ajuste as cores ao tema do seu CSS. */
+    .form-exame {
+      --cor-principal: #2f8f6b;
+      --cor-borda: #d5dedb;
+      display: grid;
+      gap: 18px;
+      padding: 24px;
+    }
+    .form-exame .linha-dupla {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .form-exame .campo { display: flex; flex-direction: column; gap: 6px; }
+    .form-exame label { font-size: .85rem; font-weight: 600; }
+    .form-exame input,
+    .form-exame select,
+    .form-exame textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1px solid var(--cor-borda);
+      border-radius: 10px;
+      font: inherit;
+      background: #fff;
+    }
+    .form-exame textarea { resize: vertical; min-height: 96px; }
+    .form-exame input:focus,
+    .form-exame select:focus,
+    .form-exame textarea:focus {
+      outline: none;
+      border-color: var(--cor-principal);
+      box-shadow: 0 0 0 3px rgba(47, 143, 107, .15);
+    }
+    .form-exame .paciente-box {
+      padding: 12px 14px;
+      border: 1px dashed var(--cor-borda);
+      border-radius: 10px;
+      background: rgba(128, 128, 128, .06);
+    }
+    .form-exame .paciente-box strong { display: block; }
+    .form-exame .paciente-box span { font-size: .85rem; opacity: .75; }
+    .form-exame .acoes-form {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+    .btn-salvar {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: var(--cor-principal, #2f8f6b);
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .aviso {
+      margin: 0 0 16px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #eaf5ef;
+      border-left: 4px solid #3f9b6d;
+      color: #1f3d2f;
+      font-size: .9rem;
+    }
+    @media (max-width: 640px) {
+      .form-exame .linha-dupla { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="sidebar__scroll">
+    <div class="sidebar__top">
+      <button class="sidebar__toggle" aria-label="Recolher menu">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="sidebar__logo">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="ExamLife - Análises clínicas">
+      </div>
+    </div>
+    <p class="sidebar__greeting">Seja bem-vindo(a) à recepção!</p>
+
+    <nav class="sidebar__nav">
+      <a href="{{ url_for('recepcao') }}" class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V21a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></svg>
+        Dashboard
+      </a>
+    </nav>
+
+    <div class="sidebar__footer">
+      <a href="{{ url_for('logout') }}" class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        Sair
+      </a>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+
+  <main class="content">
+
+    <div class="page-heading">
+      <h2>Editar exame</h2>
+      <p>Altere o tipo de exame, a situação, as datas ou as observações.</p>
+    </div>
+
+    <section class="card">
+
+      {% for msg in get_flashed_messages() %}
+        <p class="aviso" style="margin: 16px 24px 0;">{{ msg }}</p>
+      {% endfor %}
+
+      <form class="form-exame" method="POST" action="{{ url_for('editar_exame', id=exame.id) }}">
+
+        <!-- O paciente não é editável: só é exibido -->
+        <div class="paciente-box">
+          <strong>{{ exame.paciente.nome }}</strong>
+          <span>CPF: {{ exame.paciente.cpf }}{% if exame.paciente.telefone %} · Telefone: {{ exame.paciente.telefone }}{% endif %}</span>
+        </div>
+
+        <div class="linha-dupla">
+          <div class="campo">
+            <label for="tipo_exame_id">Tipo de exame</label>
+            <select id="tipo_exame_id" name="tipo_exame_id" required>
+              {% for t in tipos %}
+                <option value="{{ t.id }}" {% if t.id == exame.tipo_exame_id %}selected{% endif %}>{{ t.nome }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="status">Situação</label>
+            <select id="status" name="status" required>
+              {% for valor, info in status_info.items() %}
+                <option value="{{ valor }}" {% if valor == exame.status %}selected{% endif %}>{{ info[1] }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="linha-dupla">
+          <div class="campo">
+            <label for="data_solicitacao">Data da solicitação</label>
+            <input type="date" id="data_solicitacao" name="data_solicitacao"
+                   value="{{ exame.data_solicitacao.isoformat() }}" required>
+          </div>
+
+          <div class="campo">
+            <label for="data_previsao_coleta">Previsão de coleta</label>
+            <input type="date" id="data_previsao_coleta" name="data_previsao_coleta"
+                   value="{{ exame.data_previsao_coleta.isoformat() if exame.data_previsao_coleta else '' }}">
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="observacoes">Observações</label>
+          <textarea id="observacoes" name="observacoes" maxlength="300">{{ exame.observacoes or '' }}</textarea>
+        </div>
+
+        <div class="acoes-form">
+          <a href="{{ url_for('situacao_exames') }}" class="btn btn--outline">Cancelar</a>
+          <button type="submit" class="btn-salvar">Salvar alterações</button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+</div><!-- /.main -->
+</div><!-- /.layout -->
+</body>
+</html>

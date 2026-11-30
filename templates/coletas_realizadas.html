@@ -26,7 +26,7 @@
     <p class="sidebar-welcome">Seja bem-vindo ao laboratorio!</p>
 
     <nav class="sidebar-nav">
-      <a href="{{ url_for('dashboard_tecnico') }}" class="nav-item">
+      <a href="{{ url_for('tecnico') }}" class="nav-item">
         <span class="nav-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
         </span>
@@ -53,28 +53,12 @@
     </nav>
 
     <div class="sidebar-bottom">
-      <a href="{{ url_for('perfil_tecnico')}}" class="nav-item">
-        <span class="nav-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        </span>
-        Meu perfil
-      </a>
-      <a href="{{ url_for('login')}}" class="nav-item">
+      <a href="{{ url_for('logout')}}" class="nav-item">
         <span class="nav-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
         Sair
       </a>
-    </div>
-
-    <!-- DECORAÇÃO DE RODAPÉ -->
-    <div class="sidebar-decor" aria-hidden="true">
-      <svg width="120" height="170" viewBox="0 0 120 170" fill="none">
-        <circle cx="60" cy="140" r="55" stroke="#e6f2ea" stroke-width="1.5"/>
-        <path d="M50 60 v25 M40 85 h20 l10 22 a14 14 0 0 1 -13 20 h-14 a14 14 0 0 1 -13 -20 z" stroke="#e6f2ea" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M50 60 h20 v10 h-20 z" stroke="#e6f2ea" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M63 92 q10 -8 16 0 t14 2" stroke="#dcebe0" stroke-width="2" stroke-linecap="round"/>
-      </svg>
     </div>
   </aside>
 

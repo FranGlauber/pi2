@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExamLife | Editar tipo de exame</title>
+<link rel="stylesheet" href="/static/recepcao.css">
+
+<style>
+  /* Estilos só do formulário de edição. Ajuste as cores ao tema do seu recepcao.css. */
+  .form-tipo {
+    --cor-principal: #2f8f6b;
+    --cor-borda: #d5dedb;
+    --cor-texto: #1f2d28;
+    display: grid;
+    gap: 18px;
+    padding: 4px 24px 24px;
+  }
+  .form-tipo .linha-dupla {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .form-tipo .campo { display: flex; flex-direction: column; gap: 6px; }
+  .form-tipo label { font-size: .85rem; font-weight: 600; color: var(--cor-texto); }
+  .form-tipo input,
+  .form-tipo select,
+  .form-tipo textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 10px;
+    font: inherit;
+    background: #fff;
+    color: var(--cor-texto);
+  }
+  .form-tipo textarea { resize: vertical; min-height: 96px; }
+  .form-tipo input:focus,
+  .form-tipo select:focus,
+  .form-tipo textarea:focus {
+    outline: none;
+    border-color: var(--cor-principal);
+    box-shadow: 0 0 0 3px rgba(47, 143, 107, .15);
+  }
+  .form-tipo .dica { font-size: .78rem; opacity: .7; }
+  .form-tipo .acoes-form {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  .btn-cancelar-editar {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 18px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 10px;
+    text-decoration: none;
+    color: inherit;
+    font-weight: 500;
+  }
+  .btn-cancelar-editar:hover { background: rgba(128, 128, 128, .1); }
+  .aviso {
+    margin: 0 24px 4px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #eaf5ef;
+    border-left: 4px solid #3f9b6d;
+    color: #1f3d2f;
+    font-size: .9rem;
+  }
+  @media (max-width: 640px) {
+    .form-tipo .linha-dupla { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <button class="menu-toggle" aria-label="Abrir/fechar menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+
+      <div class="logo-block">
+        <img src="/static/logo.png" class="logo-img" alt="ExamLife">
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('administracao') }}" class="nav-item">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
+        </span>
+        Dashboard
+      </a>
+
+      <div class="nav-divider"></div>
+    </nav>
+
+  </aside>
+
+  <!-- ===== CONTEÚDO PRINCIPAL ===== -->
+  <div class="main">
+
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>EDITAR TIPO DE EXAME</h1>
+        <p><span id="saudacao">Olá</span>, {{ session['user_name'].split()[0] }}</p>
+
+        <script>
+          const hora = new Date().getHours();
+          let saudacao = "Boa noite";
+
+          if (hora >= 5 && hora < 12) {
+              saudacao = "Bom dia";
+          } else if (hora >= 12 && hora < 18) {
+              saudacao = "Boa tarde";
+          }
+
+          document.getElementById("saudacao").textContent = saudacao;
+        </script>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="avatar-circle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="white" stroke-width="1.8"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- FORMULÁRIO DE EDIÇÃO -->
+    <div class="content-row">
+      <div class="content-left">
+
+        <div class="patients-card">
+          <div class="patients-header">
+            <h2>Dados do exame</h2>
+            <div class="patients-header-actions">
+              <a href="{{ url_for('cadastro_exames') }}" class="btn-cancelar-editar">Voltar para a lista</a>
+            </div>
+          </div>
+
+          {% for msg in get_flashed_messages() %}
+            <p class="aviso">{{ msg }}</p>
+          {% endfor %}
+
+          <form class="form-tipo" method="POST" action="{{ url_for('editar_tipo_exame', id=tipo.id) }}">
+
+            <div class="campo">
+              <label for="nome">Nome do exame</label>
+              <input type="text" id="nome" name="nome" value="{{ tipo.nome }}" maxlength="150" autocomplete="off" required>
+            </div>
+
+            <div class="campo">
+              <label for="descricao">Descrição</label>
+              <textarea id="descricao" name="descricao" rows="4" required>{{ tipo.descricao }}</textarea>
+            </div>
+
+            <div class="linha-dupla">
+              <div class="campo">
+                <label for="material">Material biológico</label>
+                <select id="material" name="material" required>
+                  {% for m in materiais %}
+                    <option value="{{ m }}" {% if m == tipo.material %}selected{% endif %}>{{ m }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="campo">
+                <label for="prazo">Prazo estimado para resultado (dias)</label>
+                <input type="number" id="prazo" name="prazo" min="1" max="365" value="{{ tipo.prazo }}" required>
+                <span class="dica">Entre 1 e 365 dias.</span>
+              </div>
+            </div>
+
+            <div class="acoes-form">
+              <a href="{{ url_for('cadastro_exames') }}" class="btn-cancelar-editar">Cancelar</a>
+              <button type="submit" class="btn-primary">Salvar alterações</button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

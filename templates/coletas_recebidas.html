@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ExamLife | Coletas recebidas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='coletas_recebidas.css') }}">
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-topo">
+      <button class="btn-menu" id="btnMenu" aria-label="Abrir/fechar menu">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <!-- ESPAÇO DA LOGO: substitua static/logo.png pela sua imagem -->
+      <a href="#" class="logo">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo ExamLife">
+      </a>
+    </div>
+
+    <p class="boas-vindas">Seja bem-vindo à sua área de trabalho!</p>
+
+    <nav class="menu">
+      <a href="{{url_for('analista')}}" class="menu-item">
+        <svg viewBox="0 0 24 24" class="preenchido"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="menu-item ativo">
+        <svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>
+        <span>Coletas recebidas</span>
+      </a>
+      <a href="{{url_for('registro_resultados')}}" class="menu-item">
+        <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>
+        <span>Resultados</span>
+      </a>
+      <a href="{{url_for('emissao_laudos')}}" class="menu-item">
+        <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+        <span>Laudos</span>
+      </a>
+      <a href="{{url_for('historico_exames')}}" class="menu-item">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>Histórico</span>
+      </a>
+
+      <hr>
+
+      <a href="{{url_for('perfil_analista')}}" class="menu-item">
+        <svg viewBox="0 0 24 24" class="preenchido"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.2" fill="#fff"/><path d="M6 18.5c1.5-3 10.5-3 12 0" fill="#fff"/></svg>
+        <span>Meu perfil</span>
+      </a>
+      <a href="{{url_for('login')}}" class="menu-item">
+        <svg viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></svg>
+        <span>Sair</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- ================= ÁREA PRINCIPAL ================= -->
+  <main class="main">
+    <div class="conteudo">
+
+      <!-- Cabeçalho da página -->
+      <section class="titulo-pagina">
+        <div class="titulo-info">
+          <div class="titulo-icone">
+            <svg viewBox="0 0 24 24"><path d="M8 3h8M9 3v13a3 3 0 0 0 6 0V3M9 9h6"/></svg>
+          </div>
+          <div>
+            <h1>Coletas recebidas</h1>
+            <p>Visualize todas as coletas recebidas no laboratório e acompanhe o status de cada uma delas.</p>
+          </div>
+        </div>
+        <div class="data-topo">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          <div>
+            <strong id="dataAtual"></strong>
+<span id="diaAtual"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filtros -->
+      <section class="filtros">
+        <div class="campo-busca">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input type="text" id="filtroBusca" placeholder="Buscar por paciente, código da coleta ou nº da solicitação...">
+        </div>
+
+        <div class="filtro-grupo">
+          <label for="filtroPeriodo">Período</label>
+          <div class="select-wrap">
+            <select id="filtroPeriodo">
+              <option value="hoje">Hoje</option>
+              <option>Últimos 7 dias</option>
+              <option>Últimos 30 dias</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filtro-grupo">
+          <label for="filtroStatus">Status</label>
+          <div class="select-wrap">
+            <select id="filtroStatus">
+              <option value="todos">Todos</option>
+              <option value="analise">Em análise</option>
+              <option value="pendente">Aguardando</option>
+              <option value="concluido">Resultado liberado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filtro-grupo">
+          <label for="filtroMaterial">Material</label>
+          <div class="select-wrap com-icone">
+            <svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L5 19a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-10V3M8 15h8"/></svg>
+            <select id="filtroMaterial">
+              <option value="todos">Todos</option>
+              <option value="Sangue">Sangue</option>
+              <option value="Urina">Urina</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn-filtrar" id="btnFiltrar">
+          <svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>
+          Filtrar
+        </button>
+      </section>
+
+      <!-- Estatísticas -->
+      <section class="stats">
+        <div class="stat">
+          <div class="stat-icone"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L5 19a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-10V3M8 15h8"/></svg></div>
+          <div class="stat-texto"><strong>?</strong><span>Coletas recebidas</span><small>no período selecionado</small></div>
+        </div>
+        <div class="stat">
+          <div class="stat-icone"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <div class="stat-texto"><strong>?</strong><span>Em análise</span><small>aguardando processamento</small></div>
+        </div>
+        <div class="stat">
+          <div class="stat-icone"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></div>
+          <div class="stat-texto"><strong>?</strong><span>Resultados liberados</span><small>prontos para laudo</small></div>
+        </div>
+        <div class="stat">
+          <div class="stat-icone"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></div>
+          <div class="stat-texto"><strong>?</strong><span>Aguardando conferência</span><small>laudos em revisão</small></div>
+        </div>
+      </section>
+
+      <!-- Grade: tabela + lateral -->
+      <div class="grade">
+
+        <section class="card tabela-card">
+          <div class="card-topo">
+            <h3>
+              <svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L5 19a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-10V3M8 15h8"/></svg>
+              Coletas recebidas
+            </h3>
+            <button class="btn-contorno" id="exportarColetas" type="button">
+              <svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+              Exportar relatório
+            </button>
+          </div>
+
+          <div class="tabela-wrap">
+            <table id="tabelaColetas">
+              <thead>
+                <tr>
+                  <th>Paciente</th>
+                  <th>Solicitação nº</th>
+                  <th>Exames</th>
+                  <th>Material</th>
+                  <th>Data da coleta</th>
+                  <th>Horário</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+        <tr class="estado-vazio">
+          <td colspan="8" style="text-align:center;padding:24px;">
+            Nenhuma coleta real dispon?vel. Aguardando integra??o com o registro de coletas.
+          </td>
+        </tr>
+      </tbody>
+            </table>
+          </div>
+
+          <div class="paginacao">
+        <span id="contadorColetas">Nenhuma coleta carregada.</span>
+        <div class="paginas" id="controlesPaginacao"></div>
+      </div>
+        </section>
+
+        <aside class="coluna-lateral">
+
+          <section class="card resumo">
+            <h3>
+              <svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7"/></svg>
+              Resumo do dia
+            </h3>
+            <ul>
+              <li><span class="ponto-icone"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg></span><span class="rotulo">Coletas recebidas</span><b id="resumoTotal">?</b></li>
+              <li><span class="ponto-icone azul"><svg viewBox="0 0 24 24" class="preenchido"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg></span><span class="rotulo">Em análise</span><b class="azul" id="resumoAnalise">?</b></li>
+              <li><span class="ponto-icone verde"><svg viewBox="0 0 24 24" class="preenchido"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg></span><span class="rotulo">Resultados liberados</span><b id="resumoLiberadas">?</b></li>
+              <li><span class="ponto-icone roxo"><svg viewBox="0 0 24 24" class="preenchido"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg></span><span class="rotulo">Aguardando conferência</span><b class="roxo">?</b></li>
+            </ul>
+          </section>
+
+          <section class="card legenda">
+            <h3>
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>
+              Status das coletas
+            </h3>
+            <ul>
+              <li><i class="bolinha azul"></i>Em análise</li>
+              <li><i class="bolinha roxo"></i>Aguardando</li>
+              <li><i class="bolinha verde"></i>Resultado liberado</li>
+              <li><i class="bolinha laranja"></i>Conferência necessária</li>
+            </ul>
+          </section>
+
+          <section class="dica">
+            <svg class="dica-icone" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>
+            <div>
+              <h4>Dica</h4>
+              <p>Clique em "Visualizar" para ver mais detalhes da coleta, exames solicitados e histórico do paciente.</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+
+
+
+<script>
+(function () {
+  const menu = document.getElementById('btnMenu');
+  const sidebar = document.getElementById('sidebar');
+  const busca = document.getElementById('filtroBusca');
+  const periodo = document.getElementById('filtroPeriodo');
+  const filtroStatus = document.getElementById('filtroStatus');
+  const material = document.getElementById('filtroMaterial');
+  const botaoFiltrar = document.getElementById('btnFiltrar');
+  const botaoExportar = document.getElementById('exportarColetas');
+  const tbody = document.querySelector('#tabelaColetas tbody');
+  const contador = document.getElementById('contadorColetas');
+  const paginacao = document.getElementById('controlesPaginacao');
+  const tamanhoPagina = 6;
+
+  let coletas = [];
+  let registrosFiltrados = [];
+  let paginaAtual = 1;
+  let erroCarregamento = false;
+
+  const normalizar = valor =>
+    String(valor || '').normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('pt-BR').trim();
+
+  function statusNormalizado(valor) {
+    const s = normalizar(valor);
+    if (['analise', 'em andamento', 'em_andamento'].includes(s))
+      return 'em_andamento';
+    if (['aguardando', 'pendente', 'recebida'].includes(s))
+      return 'pendente';
+    if (['liberado', 'resultado liberado', 'concluido'].includes(s))
+      return 'concluido';
+    return s;
+  }
+
+  function statusVisual(valor) {
+    const status = statusNormalizado(valor);
+    if (status === 'em_andamento')
+      return { classe: 'analise', texto: 'Em an?lise' };
+    if (status === 'concluido')
+      return { classe: 'liberado', texto: 'Resultado liberado' };
+    return { classe: 'aguardando', texto: 'Aguardando' };
+  }
+
+  function dataLocal(valor) {
+    if (!valor) return null;
+    const partes = String(valor).substring(0, 10).split('-');
+    if (partes.length !== 3) return null;
+    const [ano, mes, dia] = partes.map(Number);
+    if (!ano || !mes || !dia) return null;
+    return new Date(ano, mes - 1, dia);
+  }
+
+  function formatarData(valor) {
+    const data = dataLocal(valor);
+    return data ? data.toLocaleDateString('pt-BR') : '?';
+  }
+
+  function elemento(tag, classe, texto) {
+    const el = document.createElement(tag);
+    if (classe) el.className = classe;
+    if (texto !== undefined) el.textContent = texto;
+    return el;
+  }
+
+  function criarLinha(coleta) {
+    const tr = document.createElement('tr');
+    const exames = Array.isArray(coleta.exames) ? coleta.exames : [];
+    const status = statusVisual(coleta.status);
+
+    tr.dataset.id = coleta.id;
+    tr.dataset.status = statusNormalizado(coleta.status);
+    tr.dataset.material = coleta.material || '';
+    tr.dataset.date = coleta.data || '';
+
+    const tdPaciente = document.createElement('td');
+    const paciente = elemento('div', 'paciente');
+    const nome = coleta.paciente || 'Paciente n?o identificado';
+    const iniciais = nome.split(/\s+/).filter(Boolean)
+      .slice(0, 2).map(p => p[0]).join('').toUpperCase();
+
+    paciente.appendChild(elemento('span', 'avatar', iniciais || '?'));
+    const dados = document.createElement('div');
+    dados.appendChild(elemento('strong', '', nome));
+    dados.appendChild(elemento('small', '', 'Coleta #' + coleta.id));
+    paciente.appendChild(dados);
+    tdPaciente.appendChild(paciente);
+    tr.appendChild(tdPaciente);
+
+    const ids = exames.map(e => e.id).filter(Boolean);
+    tr.appendChild(elemento('td', 'sol', ids.length ? '#' + ids[0] : '?'));
+
+    const tdExames = document.createElement('td');
+    const chips = elemento('div', 'chips');
+    if (!exames.length) {
+      chips.appendChild(elemento('span', '', 'Sem exames vinculados'));
+    } else {
+      exames.slice(0, 2).forEach(e =>
+        chips.appendChild(elemento('span', '', e.nome || 'Exame'))
+      );
+      if (exames.length > 2)
+        chips.appendChild(elemento('span', '', '+' + (exames.length - 2)));
+    }
+    tdExames.appendChild(chips);
+    tr.appendChild(tdExames);
+
+    const tdMaterial = document.createElement('td');
+    tdMaterial.appendChild(elemento('span', 'material', coleta.material || 'N?o informado'));
+    tr.appendChild(tdMaterial);
+
+    tr.appendChild(elemento('td', 'data', formatarData(coleta.data)));
+    tr.appendChild(elemento('td', 'horario', coleta.horario || '?'));
+
+    const tdStatus = document.createElement('td');
+    tdStatus.appendChild(elemento('span', 'status ' + status.classe, status.texto));
+    tr.appendChild(tdStatus);
+
+    const tdAcao = document.createElement('td');
+    const botao = elemento('button', 'btn-contorno pequeno', 'Visualizar');
+    botao.type = 'button';
+    botao.dataset.acao = 'visualizar';
+    botao.dataset.id = coleta.id;
+    tdAcao.appendChild(botao);
+    tr.appendChild(tdAcao);
+
+    return tr;
+  }
+
+  function criarBotaoPagina(texto, destino, ativo, desabilitado) {
+    const botao = elemento('button', '', texto);
+    botao.type = 'button';
+    botao.disabled = Boolean(desabilitado);
+    if (ativo) botao.classList.add('ativa');
+    botao.addEventListener('click', () => {
+      paginaAtual = destino;
+      renderizarTabela();
+    });
+    paginacao.appendChild(botao);
+  }
+
+  function renderizarTabela() {
+    tbody.innerHTML = '';
+    const totalPaginas = Math.max(1, Math.ceil(registrosFiltrados.length / tamanhoPagina));
+    paginaAtual = Math.min(Math.max(1, paginaAtual), totalPaginas);
+    const inicio = (paginaAtual - 1) * tamanhoPagina;
+    const pagina = registrosFiltrados.slice(inicio, inicio + tamanhoPagina);
+
+    if (!pagina.length) {
+      const tr = elemento('tr', 'estado-vazio');
+      const td = elemento('td', '', erroCarregamento
+        ? 'N?o foi poss?vel carregar as coletas. Verifique o servidor e o banco de dados.'
+        : coletas.length === 0
+          ? 'Nenhuma coleta real dispon?vel. Aguardando integra??o com o registro de coletas.'
+          : 'Nenhuma coleta encontrada com os filtros selecionados.');
+      td.colSpan = 8;
+      td.style.textAlign = 'center';
+      td.style.padding = '24px';
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    } else {
+      pagina.forEach(c => tbody.appendChild(criarLinha(c)));
+    }
+
+    const primeiro = registrosFiltrados.length ? inicio + 1 : 0;
+    const ultimo = Math.min(inicio + tamanhoPagina, registrosFiltrados.length);
+    contador.textContent = `Mostrando ${primeiro} a ${ultimo} de ${registrosFiltrados.length} coletas`;
+    paginacao.innerHTML = '';
+
+    if (totalPaginas > 1) {
+      criarBotaoPagina('?', paginaAtual - 1, false, paginaAtual === 1);
+      for (let n = 1; n <= totalPaginas; n++)
+        criarBotaoPagina(String(n), n, n === paginaAtual, false);
+      criarBotaoPagina('?', paginaAtual + 1, false, paginaAtual === totalPaginas);
+    }
+  }
+
+  function dentroDoPeriodo(coleta) {
+    if (!periodo.value) return true;
+    const data = dataLocal(coleta.data);
+    if (!data) return false;
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    data.setHours(0, 0, 0, 0);
+    if (periodo.value === 'hoje') return data.getTime() === hoje.getTime();
+    const dias = Number(periodo.value);
+    if (!dias) return true;
+    const limite = new Date(hoje);
+    limite.setDate(limite.getDate() - (dias - 1));
+    return data >= limite && data <= hoje;
+  }
+
+  function atualizarIndicadores() {
+    const periodoAtual = coletas.filter(dentroDoPeriodo);
+    const analise = periodoAtual.filter(c => statusNormalizado(c.status) === 'em_andamento').length;
+    const liberadas = periodoAtual.filter(c => statusNormalizado(c.status) === 'concluido').length;
+    const cards = document.querySelectorAll('.stat-texto strong');
+
+    if (cards[0]) cards[0].textContent = periodoAtual.length;
+    if (cards[1]) cards[1].textContent = analise;
+    if (cards[2]) cards[2].textContent = liberadas;
+    if (cards[3]) cards[3].textContent = '?';
+
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    const doDia = coletas.filter(c => {
+      const d = dataLocal(c.data);
+      return d && d.getTime() === hoje.getTime();
+    });
+
+    const definir = (id, valor) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = valor;
+    };
+
+    definir('resumoTotal', doDia.length);
+    definir('resumoAnalise', doDia.filter(c => statusNormalizado(c.status) === 'em_andamento').length);
+    definir('resumoLiberadas', doDia.filter(c => statusNormalizado(c.status) === 'concluido').length);
+  }
+
+  function aplicarFiltros() {
+    const termo = normalizar(busca.value);
+    const statusSelecionado = statusNormalizado(filtroStatus.value);
+    const materialSelecionado = normalizar(material.value);
+
+    registrosFiltrados = coletas.filter(c => {
+      const exames = (c.exames || []).map(e => e.nome || '').join(' ');
+      const texto = normalizar([
+        c.paciente, c.id, c.paciente_id, exames, c.material,
+        ...(c.exames || []).map(e => e.id)
+      ].join(' '));
+
+      return (!termo || texto.includes(termo)) &&
+        (filtroStatus.value === 'todos' || statusNormalizado(c.status) === statusSelecionado) &&
+        (material.value === 'todos' || normalizar(c.material) === materialSelecionado) &&
+        dentroDoPeriodo(c);
+    });
+
+    paginaAtual = 1;
+    atualizarIndicadores();
+    renderizarTabela();
+  }
+
+  function exportarCSV() {
+    if (!registrosFiltrados.length) {
+      alert('N?o existem coletas para exportar.');
+      return;
+    }
+
+    const linhas = [[
+      'C?digo da coleta', 'Paciente', 'Solicita??es', 'Exames',
+      'Material', 'Data', 'Hor?rio', 'Status'
+    ]];
+
+    registrosFiltrados.forEach(c => {
+      const exames = c.exames || [];
+      linhas.push([
+        c.id, c.paciente || '', exames.map(e => e.id).join(', '),
+        exames.map(e => e.nome).join(', '), c.material || '',
+        formatarData(c.data), c.horario || '', statusVisual(c.status).texto
+      ]);
+    });
+
+    const escapar = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const csv = '\uFEFF' + linhas.map(l => l.map(escapar).join(';')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'coletas_filtradas.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function visualizar(id, botao) {
+    const c = coletas.find(item => String(item.id) === String(id));
+    if (!c) return;
+    const linha = botao.closest('tr');
+    const proxima = linha.nextElementSibling;
+
+    if (proxima && proxima.dataset.detalhes === String(id)) {
+      proxima.remove();
+      botao.textContent = 'Visualizar';
+      return;
+    }
+
+    tbody.querySelectorAll('tr[data-detalhes]').forEach(el => el.remove());
+    tbody.querySelectorAll('[data-acao="visualizar"]').forEach(el => el.textContent = 'Visualizar');
+
+    const detalhes = elemento('tr', '');
+    detalhes.dataset.detalhes = String(id);
+    const td = document.createElement('td');
+    td.colSpan = 8;
+    const exames = (c.exames || []).map(e => e.nome).join(', ') || 'Nenhum exame vinculado';
+    td.textContent = [
+      'Coleta #' + c.id,
+      'Paciente: ' + (c.paciente || 'N?o identificado'),
+      'Respons?vel: ' + (c.tecnico || 'N?o informado'),
+      'Material: ' + (c.material || 'N?o informado'),
+      'Exames: ' + exames,
+      'Observa??es: ' + (c.observacoes || 'Nenhuma')
+    ].join(' | ');
+    detalhes.appendChild(td);
+    linha.after(detalhes);
+    botao.textContent = 'Fechar';
+  }
+
+  function atualizarData() {
+    const agora = new Date();
+    const data = agora.toLocaleDateString('pt-BR', {
+      day: 'numeric', month: 'long', year: 'numeric'
+    });
+    const dia = agora.toLocaleDateString('pt-BR', { weekday: 'long' });
+    const topo = document.querySelector('.data-topo strong');
+    const diaTopo = document.querySelector('.data-topo span');
+    if (topo) topo.textContent = data.charAt(0).toUpperCase() + data.slice(1);
+    if (diaTopo) diaTopo.textContent = dia.charAt(0).toUpperCase() + dia.slice(1);
+  }
+
+  async function carregarColetas() {
+    erroCarregamento = false;
+    contador.textContent = 'Carregando coletas...';
+
+    try {
+      const resposta = await fetch('/api/analista/coletas', {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' },
+        cache: 'no-store'
+      });
+
+      if (!resposta.ok) throw new Error('HTTP ' + resposta.status);
+
+      const dados = await resposta.json();
+      if (!dados.sucesso || !Array.isArray(dados.coletas))
+        throw new Error('Formato de resposta inv?lido.');
+
+      coletas = dados.coletas;
+      aplicarFiltros();
+    } catch (erro) {
+      console.error('Erro ao carregar coletas:', erro);
+      coletas = [];
+      registrosFiltrados = [];
+      erroCarregamento = true;
+      atualizarIndicadores();
+      renderizarTabela();
+    }
+  }
+
+  if (menu && sidebar)
+    menu.addEventListener('click', () => sidebar.classList.toggle('recolhida'));
+
+  botaoFiltrar.addEventListener('click', aplicarFiltros);
+  busca.addEventListener('input', aplicarFiltros);
+  periodo.addEventListener('change', aplicarFiltros);
+  filtroStatus.addEventListener('change', aplicarFiltros);
+  material.addEventListener('change', aplicarFiltros);
+  botaoExportar.addEventListener('click', exportarCSV);
+
+  tbody.addEventListener('click', evento => {
+    const botao = evento.target.closest('[data-acao="visualizar"]');
+    if (botao) visualizar(botao.dataset.id, botao);
+  });
+
+  atualizarData();
+  carregarColetas();
+})();
+</script>
+
+
+</body>
+</html>

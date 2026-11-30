@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ExamLife | Emissão / Validação dos laudos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='emissao_laudos.css') }}">
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-topo">
+      <button class="btn-menu" id="btnMenu" aria-label="Abrir/fechar menu">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <!-- ESPAÇO DA LOGO: substitua static/logo.png pela sua imagem -->
+      <a href="#" class="logo">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo ExamLife">
+      </a>
+    </div>
+
+    <p class="boas-vindas">Seja bem-vindo à sua área de trabalho!</p>
+
+    <nav class="menu">
+      <a href="{{url_for('analista')}}" class="menu-item">
+        <svg viewBox="0 0 24 24" class="preenchido"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="{{url_for('coletas_recebidas')}}" class="menu-item">
+        <svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>
+        <span>Coletas recebidas</span>
+      </a>
+      <a href="{{url_for('registro_resultados')}}" class="menu-item">
+        <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>
+        <span>Resultados</span>
+      </a>
+      <a href="#" class="menu-item ativo">
+        <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+        <span>Laudos</span>
+      </a>
+      <a href="{{url_for('historico_exames')}}" class="menu-item">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>Histórico</span>
+      </a>
+
+      <hr>
+
+      <a href="{{url_for('perfil_analista')}}" class="menu-item">
+        <svg viewBox="0 0 24 24" class="preenchido"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.2" fill="#fff"/><path d="M6 18.5c1.5-3 10.5-3 12 0" fill="#fff"/></svg>
+        <span>Meu perfil</span>
+      </a>
+      <a href="{{url_for('login')}}" class="menu-item">
+        <svg viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></svg>
+        <span>Sair</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- ================= ÁREA PRINCIPAL ================= -->
+  <main class="main">
+    <div class="conteudo">
+
+      <!-- Cabeçalho da página -->
+      <section class="titulo-pagina">
+        <div class="titulo-info">
+          <div class="titulo-icone"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></div>
+          <div>
+            <h1>Emissão / Validação dos laudos</h1>
+            <p>Visualize os laudos prontos, emita e valide os resultados conforme o fluxo do laboratório.</p>
+          </div>
+        </div>
+        <div class="data-topo">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          <div>
+            <strong>20 de outubro de 2026</strong>
+            <span>Sexta-feira</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filtros -->
+      <section class="filtros">
+        <div class="campo-busca">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input type="text" id="filtroBusca" placeholder="Pesquise por paciente, exame, nº da solicitação ou nº da coleta...">
+          <button class="limpar" id="btnLimpar" aria-label="Limpar busca">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+
+        <div class="filtro-grupo">
+          <label for="filtroPeriodo">Período</label>
+          <div class="select-wrap">
+            <select id="filtroPeriodo">
+              <option>Hoje</option>
+              <option>Últimos 7 dias</option>
+              <option>Últimos 30 dias</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filtro-grupo">
+          <label for="filtroStatus">Status do laudo</label>
+          <div class="select-wrap">
+            <select id="filtroStatus">
+              <option value="todos">Todos</option>
+              <option value="pronto">Pronto p/ emissão</option>
+              <option value="emitido">Emitido</option>
+              <option value="validado">Validado</option>
+              <option value="emanalise">Em análise</option>
+              <option value="aguardando">Aguardando</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filtro-grupo">
+          <label for="filtroValidacao">Status da validação</label>
+          <div class="select-wrap">
+            <select id="filtroValidacao">
+              <option value="todos">Todos</option>
+              <option value="validado">Validado</option>
+              <option value="pendente">Pendente</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn-filtrar" id="btnFiltrar">
+          <svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>
+          Filtrar
+        </button>
+      </section>
+
+      <!-- Estatísticas -->
+      <section class="stats">
+        <div class="stat">
+          <div class="stat-icone"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></div>
+          <div class="stat-texto"><strong>24</strong><span>Laudos prontos</span><small>Aguardando emissão</small></div>
+        </div>
+        <div class="stat">
+          <div class="stat-icone"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></div>
+          <div class="stat-texto"><strong>18</strong><span>Laudos emitidos</span><small>Aguardando validação</small></div>
+        </div>
+        <div class="stat">
+          <div class="stat-icone"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+          <div class="stat-texto"><strong>12</strong><span>Laudos validados</span><small>Prontos para entrega</small></div>
+        </div>
+        <div class="stat">
+          <div class="stat-icone"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <div class="stat-texto"><strong>3</strong><span>Laudos em análise</span><small>Em processamento</small></div>
+        </div>
+      </section>
+
+      <!-- Grade: tabela + detalhes -->
+      <div class="grade">
+
+        <section class="card tabela-card">
+          <div class="card-topo">
+            <h3><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Laudos</h3>
+            <button class="btn-contorno">
+              <svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+              Exportar relatórios
+            </button>
+          </div>
+
+          <div class="tabela-wrap">
+            <table id="tabelaLaudos">
+              <thead>
+                <tr>
+                  <th>Paciente</th>
+                  <th>Solicitação nº</th>
+                  <th>Exames</th>
+                  <th>Data da coleta</th>
+                  <th>Laudo</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="7" style="text-align:center;padding:24px">Carregando laudos...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="paginacao">
+            <span>Mostrando 1 a 6 de 24 laudos</span>
+            <div class="paginas">
+              <button aria-label="Anterior">&lsaquo;</button>
+              <button class="ativa">1</button>
+              <button>2</button>
+              <button>3</button>
+              <button>4</button>
+              <button>5</button>
+              <span class="reticencias">...</span>
+              <button>8</button>
+              <button aria-label="Próxima">&rsaquo;</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Coluna lateral -->
+        <aside class="coluna-lateral">
+
+          <section class="card detalhes">
+            <h3><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Detalhes do laudo</h3>
+
+            <div class="det-paciente">
+              <span class="avatar">?</span>
+              <div><strong>Selecione um laudo</strong><small>Aguardando dados reais</small></div>
+            </div>
+
+            <dl class="det-info">
+              <dt><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Solicitação nº</dt><dd>?</dd>
+              <dt><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Coleta</dt><dd>?</dd>
+              <dt><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>Laudo</dt><dd class="verde-txt">Disponível</dd>
+              <dt><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Status</dt><dd><span class="status pronto">Pronto p/ emissão</span></dd>
+            </dl>
+
+            <div class="det-topo">
+              <h4><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L5 19a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-10V3M8 15h8"/></svg>Exames solicitados</h4>
+              <a href="#" class="ver-todos">Ver todos</a>
+            </div>
+            <ul class="lista-exames">
+              <li>Selecione um laudo para visualizar os exames.</li>
+            </ul>
+
+            <div class="det-topo acoes-titulo">
+              <h4><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ações</h4>
+            </div>
+            <div class="acoes-painel">
+              <button class="btn-liberar"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Emitir laudo</button>
+              <button class="btn-borda"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Validar laudo</button>
+              <button class="btn-borda"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Visualizar laudo</button>
+            </div>
+          </section>
+
+          <a href="{{url_for('historico_exames')}}" class="card historico-link">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>Histórico</span>
+            <svg class="seta" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+
+(function () {
+  'use strict';
+
+  const API = '/api/analista/laudos';
+  const POR_PAGINA = 6;
+
+  const $ = (s, raiz = document) => raiz.querySelector(s);
+  const $$ = (s, raiz = document) => [...raiz.querySelectorAll(s)];
+
+  const tbody = $('#tabelaLaudos tbody');
+  const busca = $('#filtroBusca');
+  const periodo = $('#filtroPeriodo');
+  const filtroStatus = $('#filtroStatus');
+  const filtroValidacao = $('#filtroValidacao');
+  const painel = $('.detalhes');
+  const paginacao = $('.paginacao');
+
+  let dados = [];
+  let filtrados = [];
+  let paginaAtual = 1;
+  let selecionado = null;
+
+  function esc(valor) {
+    return String(valor ?? '').replace(/[&<>"']/g, function (c) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c];
+    });
+  }
+
+  function dataBR(valor) {
+    if (!valor) return 'N?o informada';
+    const partes = String(valor).split('-');
+    return partes.length === 3
+      ? partes[2] + '/' + partes[1] + '/' + partes[0]
+      : valor;
+  }
+
+  function textoStatus(status) {
+    const nomes = {
+      pronto: 'Aguardando sele??o',
+      emitido: 'Emitido',
+      validado: 'Validado',
+      emanalise: 'Em an?lise',
+      aguardando: 'Aguardando'
+    };
+    return nomes[status] || 'Aguardando';
+  }
+
+  function atualizarCards() {
+    const totais = {
+      pronto: 0,
+      emitido: 0,
+      validado: 0,
+      emanalise: 0
+    };
+
+    dados.forEach(function (item) {
+      if (Object.prototype.hasOwnProperty.call(totais, item.status)) {
+        totais[item.status]++;
+      }
+    });
+
+    const valores = [
+      totais.pronto,
+      totais.emitido,
+      totais.validado,
+      totais.emanalise
+    ];
+
+    $$('.stats .stat-texto strong').forEach(function (el, i) {
+      el.textContent = valores[i] ?? 0;
+    });
+  }
+
+  function ordenar(lista) {
+    return [...lista].sort(function (a, b) {
+      const nome = String(a.paciente || '').localeCompare(
+        String(b.paciente || ''),
+        'pt-BR'
+      );
+
+      if (nome !== 0) return nome;
+
+      return String(b.data_coleta || '').localeCompare(
+        String(a.data_coleta || '')
+      );
+    });
+  }
+
+  function aplicarFiltros() {
+    const termo = busca.value.trim().toLocaleLowerCase('pt-BR');
+    const status = filtroStatus.value;
+    const validacao = filtroValidacao.value;
+    const periodoIndex = periodo.selectedIndex;
+
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+
+    filtrados = ordenar(dados.filter(function (item) {
+      const texto = [
+        item.paciente,
+        item.cpf,
+        item.exame,
+        item.solicitacao,
+        item.exame_id,
+        item.material
+      ].join(' ').toLocaleLowerCase('pt-BR');
+
+      if (termo && !texto.includes(termo)) return false;
+      if (status !== 'todos' && item.status !== status) return false;
+
+      if (validacao === 'validado' && item.status !== 'validado') return false;
+      if (validacao === 'pendente' && item.status === 'validado') return false;
+
+      if (periodoIndex >= 0) {
+        const data = item.data_coleta
+          ? new Date(item.data_coleta + 'T00:00:00')
+          : null;
+
+        if (!data || Number.isNaN(data.getTime())) return false;
+
+        if (periodoIndex === 0) {
+          if (data.getTime() !== hoje.getTime()) return false;
+        } else {
+          const limite = new Date(hoje);
+          limite.setDate(limite.getDate() - (periodoIndex === 1 ? 7 : 30));
+
+          if (data < limite || data > hoje) return false;
+        }
+      }
+
+      return true;
+    }));
+
+    paginaAtual = 1;
+    renderizarTabela();
+  }
+
+  function atualizarPaginacao(total) {
+    const container = $('.paginas', paginacao);
+    if (!container) return;
+
+    const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+    paginaAtual = Math.min(paginaAtual, paginas);
+
+    const texto = $('span', paginacao);
+    if (texto) {
+      const primeiro = total ? (paginaAtual - 1) * POR_PAGINA + 1 : 0;
+      const ultimo = Math.min(paginaAtual * POR_PAGINA, total);
+      texto.textContent = 'Mostrando ' + primeiro + ' a ' + ultimo +
+        ' de ' + total + ' laudos';
+    }
+
+    let html = '<button type="button" data-pagina="' +
+      (paginaAtual - 1) + '" aria-label="Anterior" ' +
+      (paginaAtual === 1 ? 'disabled' : '') + '>&lsaquo;</button>';
+
+    for (let p = 1; p <= paginas; p++) {
+      html += '<button type="button" data-pagina="' + p + '" class="' +
+        (p === paginaAtual ? 'ativa' : '') + '">' + p + '</button>';
+    }
+
+    html += '<button type="button" data-pagina="' +
+      (paginaAtual + 1) + '" aria-label="Pr?xima" ' +
+      (paginaAtual === paginas ? 'disabled' : '') + '>&rsaquo;</button>';
+
+    container.innerHTML = html;
+  }
+
+  function renderizarTabela() {
+    const total = filtrados.length;
+    const inicio = (paginaAtual - 1) * POR_PAGINA;
+    const itens = filtrados.slice(inicio, inicio + POR_PAGINA);
+
+    if (!itens.length) {
+      tbody.innerHTML =
+        '<tr><td colspan="7" style="text-align:center;padding:24px">' +
+        'Nenhum laudo encontrado para os filtros selecionados.' +
+        '</td></tr>';
+      atualizarPaginacao(total);
+      return;
+    }
+
+    tbody.innerHTML = itens.map(function (item) {
+      const nome = String(item.paciente || 'Paciente n?o identificado');
+      const iniciais = nome.split(/\s+/).filter(Boolean)
+        .slice(0, 2).map(p => p[0]).join('').toUpperCase();
+
+      let acao = '';
+
+      if (item.status === 'pronto') {
+        acao = '<button type="button" class="btn-contorno pequeno destaque acao-emitir" data-id="' +
+          item.resultado_id + '">Emitir laudo</button>';
+      } else if (item.laudo_id) {
+        acao = '<button type="button" class="btn-contorno pequeno acao-visualizar" data-id="' +
+          item.resultado_id + '">Visualizar</button>';
+      } else {
+        acao = '<button type="button" class="btn-contorno pequeno" disabled>Aguardando</button>';
+      }
+
+      return '<tr data-status="' + esc(item.status) + '">' +
+        '<td><div class="paciente">' +
+        '<span class="avatar">' + esc(iniciais) + '</span>' +
+        '<div><strong>' + esc(nome) + '</strong><small>' +
+        esc(item.cpf || '') + '</small></div></div></td>' +
+        '<td class="sol">#' + esc(item.solicitacao ?? item.exame_id ?? item.resultado_id) + '</td>' +
+        '<td><div class="chips"><span>' + esc(item.exame) + '</span></div></td>' +
+        '<td class="data">' + dataBR(item.data_coleta) + '<br>' +
+        esc(item.horario_coleta || '') + '</td>' +
+        '<td><span class="laudo-disp">' +
+        (item.laudo_id ? '?' : 'Pendente') + '</span></td>' +
+        '<td><span class="status ' + esc(item.status) + '">' +
+        textoStatus(item.status) + '</span></td>' +
+        '<td><div class="acoes">' + acao +
+        '<button type="button" class="btn-mais" data-id="' +
+        item.resultado_id + '" aria-label="Mais op??es">' +
+        '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>' +
+        '</button></div></td></tr>';
+    }).join('');
+
+    atualizarPaginacao(total);
+  }
+
+  function mostrarDetalhes(item) {
+    if (!item || !painel) return;
+
+    selecionado = item;
+
+    const nome = String(item.paciente || 'Paciente n?o identificado');
+    const iniciais = nome.split(/\s+/).filter(Boolean)
+      .slice(0, 2).map(p => p[0]).join('').toUpperCase();
+
+    const paciente = $('.det-paciente', painel);
+
+    if (paciente) {
+      paciente.innerHTML =
+        '<span class="avatar">' + esc(iniciais) + '</span>' +
+        '<div><strong>' + esc(nome) + '</strong><small>' +
+        esc(item.cpf || '') + '</small></div>';
+    }
+
+    const campos = $$('.det-info dd', painel);
+
+    if (campos.length >= 4) {
+      campos[0].textContent = '#' +
+        (item.solicitacao ?? item.exame_id ?? item.resultado_id);
+
+      campos[1].textContent = dataBR(item.data_coleta) +
+        ' - ' + (item.horario_coleta || '');
+
+      campos[2].textContent = item.laudo_id ? '?' : 'Pendente';
+
+      campos[3].innerHTML =
+        '<span class="status ' + esc(item.status) + '">' +
+        textoStatus(item.status) + '</span>';
+    }
+
+    const lista = $('.lista-exames', painel);
+
+    if (lista) {
+      lista.innerHTML =
+        '<li><span class="ex-nome">' + esc(item.exame) +
+        '</span><span class="ex-badge">' +
+        esc(textoStatus(item.status)) + '</span></li>' +
+        '<li><span class="ex-nome">Resultado: ' +
+        esc(item.resultado || 'N?o informado') + '</span></li>' +
+        '<li><span class="ex-nome">Unidade: ' +
+        esc(item.unidade || 'N?o informada') + '</span></li>' +
+        '<li><span class="ex-nome">Refer?ncia: ' +
+        esc(item.valor_referencia || 'N?o informada') + '</span></li>' +
+        (item.observacoes
+          ? '<li><span class="ex-nome">Observa??es: ' +
+            esc(item.observacoes) + '</span></li>'
+          : '');
+    }
+
+    const botoes = $$('.acoes-painel button', painel);
+
+    if (botoes[0]) {
+      botoes[0].disabled = item.status !== 'pronto';
+    }
+
+    if (botoes[1]) {
+      botoes[1].disabled = item.status !== 'emitido';
+    }
+
+    if (botoes[2]) {
+      botoes[2].disabled = !item.laudo_id;
+    }
+  }
+
+  async function executarAcao(url, corpo, mensagem) {
+    try {
+      const resposta = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(corpo)
+      });
+
+      const tipo = resposta.headers.get('content-type') || '';
+      const retorno = tipo.includes('application/json')
+        ? await resposta.json()
+        : {};
+
+      if (!resposta.ok || !retorno.sucesso) {
+        alert(retorno.mensagem || 'N?o foi poss?vel concluir a opera??o.');
+        return;
+      }
+
+      alert(mensagem);
+      await carregarDados();
+
+    } catch (erro) {
+      console.error(erro);
+      alert('Falha de comunica??o com o servidor.');
+    }
+  }
+
+  function emitir(item) {
+    if (!item || item.status !== 'pronto') return;
+
+    if (!confirm('Emitir o laudo do exame ' + item.exame +
+        ' para ' + item.paciente + '?')) return;
+
+    executarAcao(API, {
+      resultado_id: item.resultado_id
+    }, 'Laudo emitido com sucesso.');
+  }
+
+  function validar(item) {
+    if (!item || item.status !== 'emitido' || !item.laudo_id) return;
+
+    if (!confirm('Validar o laudo de ' + item.paciente + '?')) return;
+
+    executarAcao(
+      API + '/' + item.laudo_id + '/validar',
+      {},
+      'Laudo validado com sucesso.'
+    );
+  }
+
+
+  function visualizarLaudo(item) {
+    if (!item || !item.laudo_id) {
+      alert('Este exame ainda n?o possui um laudo emitido.');
+      return;
+    }
+
+    const janela = window.open('', '_blank');
+
+    if (!janela) {
+      alert('O navegador bloqueou a janela. Permita pop-ups para visualizar o laudo.');
+      return;
+    }
+
+    const documento = `
+      <!DOCTYPE html>
+      <html lang="pt-BR">
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Laudo ${esc(item.laudo_id)}</title>
+        <style>
+          body { font-family: Arial, sans-serif; max-width: 850px; margin: 35px auto; padding: 20px; color: #222; }
+          h1 { text-align: center; font-size: 24px; }
+          h2 { font-size: 17px; border-bottom: 1px solid #ccc; padding-bottom: 8px; margin-top: 28px; }
+          .linha { padding: 9px 0; border-bottom: 1px solid #eee; }
+          .linha strong { display: inline-block; min-width: 165px; }
+          .resultado { padding: 18px; background: #f5f5f5; border-radius: 6px; white-space: pre-wrap; }
+          .acoes { margin: 25px 0; text-align: center; }
+          button { padding: 10px 22px; cursor: pointer; }
+          @media print { .acoes { display: none; } body { margin: 0; } }
+        </style>
+      </head>
+      <body>
+        <h1>LAUDO LABORATORIAL</h1>
+        <p style="text-align:center">Documento n? ${esc(item.laudo_id)}</p>
+
+        <h2>Identifica??o do paciente</h2>
+        <div class="linha"><strong>Paciente:</strong> ${esc(item.paciente || '')}</div>
+        <div class="linha"><strong>CPF:</strong> ${esc(item.cpf || 'N?o informado')}</div>
+        <div class="linha"><strong>Solicita??o:</strong> ${esc(item.solicitacao || item.exame_id || '')}</div>
+
+        <h2>Dados do exame</h2>
+        <div class="linha"><strong>Exame:</strong> ${esc(item.exame || '')}</div>
+        <div class="linha"><strong>Material:</strong> ${esc(item.material || 'N?o informado')}</div>
+        <div class="linha"><strong>Coleta:</strong> ${esc(dataBR(item.data_coleta))} ${esc(item.horario_coleta || '')}</div>
+
+        <h2>Resultado</h2>
+        <div class="resultado">${esc(item.resultado || 'N?o informado')}</div>
+        <div class="linha"><strong>Unidade:</strong> ${esc(item.unidade || 'N?o informada')}</div>
+        <div class="linha"><strong>Valor de refer?ncia:</strong> ${esc(item.valor_referencia || 'N?o informado')}</div>
+        <div class="linha"><strong>Observa??es:</strong> ${esc(item.observacoes || 'Nenhuma')}</div>
+
+        <h2>Situa??o do documento</h2>
+        <div class="linha"><strong>Status:</strong> ${esc(textoStatus(item.status))}</div>
+        <div class="linha"><strong>Emiss?o:</strong> ${esc(item.emitido_em || 'N?o informado')}</div>
+        <div class="linha"><strong>Valida??o:</strong> ${esc(item.validado_em || 'Pendente')}</div>
+
+        <div class="acoes">
+          <button onclick="window.print()">Imprimir / Salvar em PDF</button>
+        </div>
+      </body>
+      </html>
+    `;
+
+    janela.document.open();
+    janela.document.write(documento);
+    janela.document.close();
+  }
+
+  function mostrarTodosPaciente(item) {
+    if (!item) return;
+
+    const lista = $('.lista-exames', painel);
+    if (!lista) return;
+
+    const examesPaciente = dados.filter(function (registro) {
+      if (item.paciente_id != null) {
+        return String(registro.paciente_id) === String(item.paciente_id);
+      }
+
+      return registro.cpf
+        ? registro.cpf === item.cpf
+        : registro.paciente === item.paciente;
+    });
+
+    const listaFinal = examesPaciente.length ? examesPaciente : [item];
+
+    lista.innerHTML = listaFinal.map(function (exame) {
+      return '<li><span class="ex-nome">' +
+        esc(exame.exame || 'Exame n?o identificado') +
+        ' ? ' + esc(exame.resultado || 'Resultado n?o informado') +
+        '</span><span class="ex-badge">' +
+        esc(textoStatus(exame.status)) + '</span></li>';
+    }).join('');
+  }
+
+  function exportarCSV() {
+    const cabecalho = [
+      'Paciente', 'CPF', 'Solicita??o', 'Exame', 'Material',
+      'Data da coleta', 'Hor?rio', 'Resultado', 'Unidade',
+      'Valor de refer?ncia', 'Status'
+    ];
+
+    const linhas = filtrados.map(function (item) {
+      return [
+        item.paciente, item.cpf, item.solicitacao, item.exame,
+        item.material, item.data_coleta, item.horario_coleta,
+        item.resultado, item.unidade, item.valor_referencia,
+        textoStatus(item.status)
+      ];
+    });
+
+    const csv = [cabecalho, ...linhas].map(function (linha) {
+      return linha.map(function (valor) {
+        return '"' + String(valor ?? '').replace(/"/g, '""') + '"';
+      }).join(';');
+    }).join('\r\n');
+
+    const blob = new Blob(['\ufeff' + csv], {
+      type: 'text/csv;charset=utf-8;'
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'relatorio_laudos.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function carregarDados() {
+    tbody.innerHTML =
+      '<tr><td colspan="7" style="text-align:center;padding:24px">' +
+      'Carregando laudos...</td></tr>';
+
+    try {
+      const resposta = await fetch(API, {
+        headers: { 'Accept': 'application/json' }
+      });
+
+      const tipo = resposta.headers.get('content-type') || '';
+
+      if (!resposta.ok || !tipo.includes('application/json')) {
+        throw new Error('A API n?o retornou JSON.');
+      }
+
+      const retorno = await resposta.json();
+
+      if (!retorno.sucesso || !Array.isArray(retorno.laudos)) {
+        throw new Error(retorno.mensagem || 'Resposta inv?lida da API.');
+      }
+
+      dados = retorno.laudos;
+      atualizarCards();
+
+      if (selecionado) {
+        selecionado = dados.find(function (item) {
+          return item.resultado_id === selecionado.resultado_id;
+        }) || null;
+      }
+
+      if (selecionado) mostrarDetalhes(selecionado);
+
+      aplicarFiltros();
+
+    } catch (erro) {
+      console.error('Erro ao carregar laudos:', erro);
+      dados = [];
+      filtrados = [];
+      atualizarCards();
+
+      tbody.innerHTML =
+        '<tr><td colspan="7" style="text-align:center;padding:24px">' +
+        'N?o foi poss?vel carregar os laudos. Verifique a conex?o com o servidor.' +
+        '</td></tr>';
+
+      atualizarPaginacao(0);
+    }
+  }
+
+  $('#btnMenu')?.addEventListener('click', function () {
+    $('#sidebar')?.classList.toggle('recolhida');
+  });
+
+  $('#btnFiltrar')?.addEventListener('click', aplicarFiltros);
+
+  $('#btnLimpar')?.addEventListener('click', function () {
+    busca.value = '';
+    periodo.selectedIndex = 0;
+    filtroStatus.value = 'todos';
+    filtroValidacao.value = 'todos';
+    busca.focus();
+    aplicarFiltros();
+  });
+
+  busca?.addEventListener('keydown', function (evento) {
+    if (evento.key === 'Enter') aplicarFiltros();
+  });
+
+  tbody.addEventListener('click', function (evento) {
+    const botao = evento.target.closest('button');
+    if (!botao) return;
+
+    const item = dados.find(function (registro) {
+      return String(registro.resultado_id) === botao.dataset.id;
+    });
+
+    if (!item) return;
+
+    mostrarDetalhes(item);
+
+    if (botao.classList.contains('acao-emitir')) {
+      emitir(item);
+    } else if (botao.classList.contains('acao-visualizar')) {
+      visualizarLaudo(item);
+    } else if (botao.classList.contains('btn-mais')) {
+      botao.classList.toggle('aberto');
+    }
+  });
+
+  $('.paginas', paginacao)?.addEventListener('click', function (evento) {
+    const botao = evento.target.closest('button[data-pagina]');
+    if (!botao || botao.disabled) return;
+
+    const destino = Number(botao.dataset.pagina);
+    const limite = Math.max(1, Math.ceil(filtrados.length / POR_PAGINA));
+
+    if (destino >= 1 && destino <= limite) {
+      paginaAtual = destino;
+      renderizarTabela();
+    }
+  });
+
+  $('.card-topo .btn-contorno')?.addEventListener('click', exportarCSV);
+
+  const botoesPainel = $$('.acoes-painel button', painel);
+
+  botoesPainel[0]?.addEventListener('click', function () {
+    emitir(selecionado);
+  });
+
+  botoesPainel[1]?.addEventListener('click', function () {
+    validar(selecionado);
+  });
+
+  botoesPainel[2]?.addEventListener('click', function () {
+    visualizarLaudo(selecionado);
+  });
+
+  $('.ver-todos', painel)?.addEventListener('click', function (evento) {
+    evento.preventDefault();
+    if (selecionado) mostrarTodosPaciente(selecionado);
+  });
+
+  carregarDados();
+})();
+
+</script>
+</body>
+</html>

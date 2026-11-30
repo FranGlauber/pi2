@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ExamLife | Solicitação de exames</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='solicitar_exames.css') }}">
+
+<style>
+  /* Mensagens do servidor (erros e confirmações) */
+  .aviso {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #eaf5ef;
+    border-left: 4px solid #3f9b6d;
+    color: #1f3d2f;
+    font-size: .9rem;
+  }
+</style>
 </head>
 <body>
 
@@ -19,61 +32,28 @@
 
       <div class="logo-block">
         <!-- Substitua "logo.png" pelo arquivo do logotipo do laboratório -->
-        <img src="/static/logo.png" class="logo-img">
+        <img src="/static/logo.png" class="logo-img" alt="ExamLife">
       </div>
     </div>
 
-    <p class="sidebar-welcome">Seja bem vida à recepção!</p>
+    <p class="sidebar-welcome">Seja bem-vindo(a) à recepção!</p>
 
     <nav class="sidebar-nav">
-      <a href="{{ url_for('recepcao')}}" class="nav-item">
+      <a href="{{ url_for('recepcao') }}" class="nav-item">
         <span class="nav-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 11.5 12 4l9 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
         Dashboard
       </a>
-      <a href="{{ url_for('pacientes')}}" class="nav-item">
-        <span class="nav-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        </span>
-        Pacientes
-      </a>
-      <a href="#" class="nav-item active">
-        <span class="nav-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M8 3v3M16 3v3M4 8h16M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 14l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
-        Solicitar exames
-      </a>
-      <a href="{{ url_for('situacao_exames')}}" class="nav-item">
-        <span class="nav-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 15l4-5 3 3 5-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
-        Situação dos exames
-      </a>
     </nav>
 
     <div class="sidebar-bottom">
-      <a href="{{ url_for('perfil')}}" class="nav-item">
-        <span class="nav-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        </span>
-        Meu perfil
-      </a>
-      <a href="{{ url_for('login')}}" class="nav-item">
+      <a href="{{ url_for('logout') }}" class="nav-item">
         <span class="nav-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
         Sair
       </a>
-
-      <div class="support-card">
-        <div class="support-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 15v-3a8 8 0 0 1 16 0v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 15.5a2.5 2.5 0 0 1-2.5 2.5H16v-6h1.5a2.5 2.5 0 0 1 2.5 2.5ZM4 15.5A2.5 2.5 0 0 0 6.5 18H8v-6H6.5A2.5 2.5 0 0 0 4 14.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 18a4 4 0 0 1-4 4h-1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        </div>
-        <strong>Precisa de ajuda?</strong>
-        <p>Entre em contato com o suporte técnico.</p>
-        <button class="support-btn">Falar com suporte</button>
-      </div>
     </div>
   </aside>
 
@@ -99,6 +79,11 @@
       </div>
     </div>
 
+    <!-- Mensagens do servidor (erros e confirmações) -->
+    {% for msg in get_flashed_messages() %}
+      <p class="aviso">{{ msg }}</p>
+    {% endfor %}
+
     <!-- GRID PRINCIPAL -->
     <div class="request-grid">
 
@@ -112,63 +97,34 @@
           <div class="field">
             <label>Paciente <span class="required">*</span></label>
             <div class="patient-search-row">
-  <div class="field-input">
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-4.35-4.35" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-    <select name="paciente_id" required>
-      <option value="">Selecione o paciente</option>
-      {% for paciente in pacientes %}
-      <option value="{{ paciente.id }}">
-        {{ paciente.nome }} - CPF: {{ paciente.cpf }}
-      </option>
-      {% endfor %}
-    </select>
-  </div>
-  <a href="{{ url_for('pacientes') }}" class="btn-outline btn-new-patient">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-    Novo paciente
-  </a>
-</div>
+              <div class="field-input">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-4.35-4.35" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <select name="paciente_id" id="selectPaciente" required>
+                  <option value="">Selecione o paciente</option>
+                  {% for p in pacientes %}
+                  <option value="{{ p.id }}"
+                          data-nome="{{ p.nome }}"
+                          data-cpf="{{ p.cpf }}"
+                          data-telefone="{{ p.telefone }}"
+                          {% if p.id == paciente_sel %}selected{% endif %}>
+                    {{ p.nome }} - CPF: {{ p.cpf }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <a href="{{ url_for('listar_pacientes') }}" class="btn-outline btn-new-patient">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+                Novo paciente
+              </a>
             </div>
           </div>
 
-          <div class="patient-selected" id="patientSelected"><span class="avatar-initials">--</span><div class="patient-selected-info"><strong>Selecione um paciente</strong><span>Os dados do paciente selecionado aparecer?o aqui.</span></div></div><div class="field-grid">
-            <div class="field">
-              <label>Tipo de atendimento <span class="required">*</span></label>
-              <div class="field-select">
-                <select>
-                  <option>Particular</option>
-                  <option>Convênio público</option>
-                  <option>Convênio particular</option>
-                </select>
-                <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </div>
-            </div>
-            <div class="field">
-              <label>Convênio</label>
-              <div class="field-select">
-                <select>
-                  <option>Selecione um convênio (opcional)</option>
-                  <option>Unimed</option>
-                  <option>Bradesco Saúde</option>
-                  <option>SulAmérica</option>
-                </select>
-                <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </div>
-            </div>
-          </div>
-
-          <div class="field-grid">
-            <div class="field">
-              <label>Médico solicitante</label>
-              <div class="field-input">
-                <input type="text" placeholder="Digite o nome do médico (opcional)">
-              </div>
-            </div>
-            <div class="field">
-              <label>CRM</label>
-              <div class="field-input">
-                <input type="text" placeholder="Digite o CRM (opcional)">
-              </div>
+          <!-- Dados do paciente escolhido (preenchidos pelo JavaScript) -->
+          <div class="patient-selected" id="patientSelected">
+            <span class="avatar-initials">--</span>
+            <div class="patient-selected-info">
+              <strong>Selecione um paciente</strong>
+              <span>Os dados do paciente selecionado aparecerão aqui.</span>
             </div>
           </div>
 
@@ -177,21 +133,23 @@
               <label>Data da solicitação <span class="required">*</span></label>
               <div class="field-input">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="3" y="4.5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                <input type="date" name="data_solicitacao" value="{{ request.form.get("data_solicitacao", "") }}" required>
+                <input type="date" name="data_solicitacao" id="dataSolicitacao"
+                       data-hoje="{{ hoje }}"
+                       value="{{ request.form.get('data_solicitacao') or hoje }}" required>
               </div>
             </div>
             <div class="field">
               <label>Previsão de coleta</label>
               <div class="field-input">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="3" y="4.5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                <input type="date" name="data_previsao_coleta" value="{{ request.form.get("data_previsao_coleta", "") }}">
+                <input type="date" name="data_previsao_coleta" value="{{ request.form.get('data_previsao_coleta', '') }}">
               </div>
             </div>
           </div>
 
           <div class="field">
             <label>Observações</label>
-            <textarea maxlength="300" placeholder="Informações adicionais sobre a solicitação (opcional)..." id="obsField" name="observacoes"></textarea>
+            <textarea maxlength="300" placeholder="Informações adicionais sobre a solicitação (opcional)..." id="obsField" name="observacoes">{{ request.form.get('observacoes', '') }}</textarea>
             <span class="char-count"><span id="obsCount">0</span>/300</span>
           </div>
         </section>
@@ -224,39 +182,29 @@
 
           <div class="field-input search-exam">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-4.35-4.35" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            <input type="text" placeholder="Buscar exame por nome ou código...">
+            <input type="text" id="buscaExame" placeholder="Buscar exame por nome..." autocomplete="off">
           </div>
 
-          <div class="field">
-            <label>Selecionar categoria</label>
-            <div class="field-select">
-              <select>
-                <option>Todas as categorias</option>
-                <option>Hematologia</option>
-                <option>Bioquímica</option>
-                <option>Hormônios</option>
-                <option>Urina e fezes</option>
-              </select>
-              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </div>
-          </div>
-
-          <p class="exam-list-title">Exames frequentes</p>
+          <p class="exam-list-title">Exames disponíveis</p>
 
           <div class="exam-list" id="examList">
-  {% for exame in exames %}
-  <label class="exam-item">
-    <input type="checkbox" class="exam-checkbox" name="exame_ids" value="{{ exame.id }}" data-exame="{{ exame.nome }}">
-    <span class="exam-checkbox-box"></span>
-    <span class="exam-name">{{ exame.nome }}</span>
-    <span class="exam-info" title="{{ exame.descricao or 'Informa??es sobre o exame' }}">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5.5M12 8v.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    </span>
-  </label>
-  {% endfor %}
-</div>
+            {% for t in tipos %}
+            <label class="exam-item {% if t.id in tipos_sel %}checked{% endif %}">
+              <input type="checkbox" class="exam-checkbox" name="exame_ids" value="{{ t.id }}"
+                     data-exame="{{ t.nome }}" data-prazo="{{ t.prazo_texto }}"
+                     {% if t.id in tipos_sel %}checked{% endif %}>
+              <span class="exam-checkbox-box"></span>
+              <span class="exam-name">{{ t.nome }}</span>
+              <span class="exam-info" title="{{ t.material }} · Resultado em {{ t.prazo_texto }}{% if t.descricao %} — {{ t.descricao }}{% endif %}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5.5M12 8v.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </span>
+            </label>
+            {% else %}
+            <p>Nenhum tipo de exame cadastrado. Peça ao administrador para cadastrá-los.</p>
+            {% endfor %}
+          </div>
 
-<div class="empty-state small" id="selecaoEmpty">
+          <div class="empty-state small" id="selecaoEmpty">
             <span class="empty-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 3h8v3H8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
             </span>
@@ -285,20 +233,51 @@
 
     </div>
 
-      </form>
-</div>
+    </form>
+  </div>
 
 </div>
 
 <script>
-  // Contador de caracteres da observação
+  const form = document.getElementById('solicitacaoForm');
+
+  /* ---------- Paciente selecionado: mostra os dados no cartão ---------- */
+  const selectPaciente = document.getElementById('selectPaciente');
+  const boxPaciente = document.getElementById('patientSelected');
+
+  function atualizarPaciente() {
+    const iniciais = boxPaciente.querySelector('.avatar-initials');
+    const titulo = boxPaciente.querySelector('strong');
+    const detalhe = boxPaciente.querySelector('.patient-selected-info span');
+    const op = selectPaciente.options[selectPaciente.selectedIndex];
+
+    if (!op || !op.value) {
+      iniciais.textContent = '--';
+      titulo.textContent = 'Selecione um paciente';
+      detalhe.textContent = 'Os dados do paciente selecionado aparecerão aqui.';
+      return;
+    }
+
+    const partes = op.dataset.nome.trim().split(/\s+/);
+    const primeira = partes[0].charAt(0);
+    const ultima = partes.length > 1 ? partes[partes.length - 1].charAt(0) : '';
+
+    iniciais.textContent = (primeira + ultima).toUpperCase();
+    titulo.textContent = op.dataset.nome;
+    detalhe.textContent = 'CPF: ' + op.dataset.cpf +
+      (op.dataset.telefone ? ' · Telefone: ' + op.dataset.telefone : '');
+  }
+
+  selectPaciente.addEventListener('change', atualizarPaciente);
+
+  /* ---------- Contador de caracteres da observação ---------- */
   const obsField = document.getElementById('obsField');
   const obsCount = document.getElementById('obsCount');
   obsField.addEventListener('input', () => {
     obsCount.textContent = obsField.value.length;
   });
 
-  // Seleção múltipla de exames frequentes
+  /* ---------- Seleção múltipla de exames ---------- */
   const checkboxes = document.querySelectorAll('.exam-checkbox');
   const resumoList = document.getElementById('resumoList');
   const resumoEmpty = document.getElementById('resumoEmpty');
@@ -309,7 +288,7 @@
   function atualizarResumo() {
     const selecionados = Array.from(checkboxes).filter(cb => cb.checked);
 
-    // Lista lateral (coluna 2)
+    // Cartão da coluna direita
     if (selecionados.length === 0) {
       selecaoTitulo.textContent = 'Nenhum exame selecionado';
       selecaoSubtitulo.textContent = 'Selecione os exames ao lado para adicioná-los';
@@ -320,7 +299,7 @@
       selecaoEmpty.classList.add('has-items');
     }
 
-    // Resumo da solicitação (coluna 1)
+    // Resumo da solicitação (coluna esquerda)
     resumoList.innerHTML = '';
     if (selecionados.length === 0) {
       resumoEmpty.style.display = 'flex';
@@ -329,37 +308,74 @@
       selecionados.forEach(cb => {
         const li = document.createElement('li');
         li.className = 'resumo-item';
-        li.innerHTML = `<span>${cb.dataset.exame}</span>`;
+
+        // textContent evita que um nome com HTML seja interpretado como código
+        const nome = document.createElement('span');
+        nome.textContent = cb.dataset.exame;
+        const prazo = document.createElement('span');
+        prazo.textContent = 'Resultado em ' + cb.dataset.prazo;
+
+        li.append(nome, prazo);
         resumoList.appendChild(li);
       });
     }
   }
 
   checkboxes.forEach(cb => {
-    cb.addEventListener('click', (event) => {
-      event.stopPropagation();
-    });
-
     cb.addEventListener('change', () => {
       const item = cb.closest('.exam-item');
-
-      if (item) {
-        item.classList.toggle('checked', cb.checked);
-      }
-
+      if (item) item.classList.toggle('checked', cb.checked);
       atualizarResumo();
     });
   });
 
-  document.querySelectorAll('.exam-item').forEach(item => {
-    item.addEventListener('click', (event) => {
-      if (event.target.closest('.exam-info')) {
-        event.preventDefault();
-        event.stopPropagation();
-        return;
-      }
+  // Clicar no "i" mostra a dica, sem marcar o exame
+  document.querySelectorAll('.exam-info').forEach(info => {
+    info.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
     });
   });
+
+  /* ---------- Busca de exames pelo nome ---------- */
+  const buscaExame = document.getElementById('buscaExame');
+
+  buscaExame.addEventListener('input', () => {
+    const termo = buscaExame.value.trim().toLowerCase();
+    document.querySelectorAll('.exam-item').forEach(item => {
+      const nome = item.querySelector('.exam-name').textContent.toLowerCase();
+      item.style.display = nome.includes(termo) ? '' : 'none';
+    });
+  });
+
+  // Enter na busca não deve enviar o formulário
+  buscaExame.addEventListener('keydown', event => {
+    if (event.key === 'Enter') event.preventDefault();
+  });
+
+  /* ---------- Limpar campos ---------- */
+  document.getElementById('btnLimpar').addEventListener('click', () => {
+    form.querySelectorAll('select').forEach(s => { s.selectedIndex = 0; });
+    form.querySelectorAll('textarea, input[type="text"], input[type="date"]').forEach(i => { i.value = ''; });
+
+    const dataSolicitacao = document.getElementById('dataSolicitacao');
+    dataSolicitacao.value = dataSolicitacao.dataset.hoje;
+
+    checkboxes.forEach(cb => {
+      cb.checked = false;
+      cb.closest('.exam-item').classList.remove('checked');
+    });
+    document.querySelectorAll('.exam-item').forEach(item => { item.style.display = ''; });
+
+    obsCount.textContent = '0';
+    atualizarPaciente();
+    atualizarResumo();
+  });
+
+  /* ---------- Estado inicial (também mantém o que foi preenchido após um erro) ---------- */
+  obsCount.textContent = obsField.value.length;
+  atualizarPaciente();
+  atualizarResumo();
 </script>
 
 </body>

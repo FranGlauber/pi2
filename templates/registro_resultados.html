@@ -1,0 +1,700 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ExamLife | Registro dos resultados</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='registro_resultados.css') }}">
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-topo">
+      <button class="btn-menu" id="btnMenu" aria-label="Abrir/fechar menu">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <!-- ESPAÃ‡O DA LOGO: substitua static/logo.png pela sua imagem -->
+      <a href="#" class="logo">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo ExamLife">
+      </a>
+    </div>
+
+    <p class="boas-vindas">Seja bem-vindo Ã  sua Ã¡rea de trabalho!</p>
+
+    <nav class="menu">
+      <a href="{{url_for('analista')}}" class="menu-item">
+        <svg viewBox="0 0 24 24" class="preenchido"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="{{url_for('coletas_recebidas')}}" class="menu-item">
+        <svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>
+        <span>Coletas recebidas</span>
+      </a>
+      <a href="#" class="menu-item ativo">
+        <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>
+        <span>Resultados</span>
+      </a>
+      <a href="{{url_for('emissao_laudos')}}" class="menu-item">
+        <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+        <span>Laudos</span>
+      </a>
+      <a href="{{url_for('historico_exames')}}" class="menu-item">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>HistÃ³rico</span>
+      </a>
+
+      <hr>
+
+      <a href="{{url_for('perfil_analista')}}" class="menu-item">
+        <svg viewBox="0 0 24 24" class="preenchido"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.2" fill="#fff"/><path d="M6 18.5c1.5-3 10.5-3 12 0" fill="#fff"/></svg>
+        <span>Meu perfil</span>
+      </a>
+      <a href="{{url_for('login')}}" class="menu-item">
+        <svg viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></svg>
+        <span>Sair</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- ================= ÃREA PRINCIPAL ================= -->
+  <main class="main">
+    <div class="conteudo">
+
+      <!-- CabeÃ§alho da pÃ¡gina -->
+      <section class="titulo-pagina">
+        <div class="titulo-info">
+          <div class="titulo-icone"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></div>
+          <div>
+            <h1>Registro dos resultados</h1>
+            <p>Visualize e registre os resultados dos exames realizados, vinculados Ã s coletas.</p>
+          </div>
+        </div>
+        <div class="data-topo">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          <div>
+            <strong>20 de outubro de 2026</strong>
+            <span>Sexta-feira</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filtros -->
+      <section class="filtros">
+        <div class="campo-busca">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input type="text" id="filtroBusca" placeholder="Buscar por paciente, cÃ³digo da coleta, exame...">
+          <button class="limpar" id="btnLimpar" aria-label="Limpar busca">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+
+        <div class="filtro-grupo">
+          <label for="filtroPeriodo">PerÃ­odo</label>
+          <div class="select-wrap">
+            <select id="filtroPeriodo">
+              <option>Hoje</option>
+              <option>Ãšltimos 7 dias</option>
+              <option>Ãšltimos 30 dias</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filtro-grupo">
+          <label for="filtroStatus">Status</label>
+          <div class="select-wrap">
+            <select id="filtroStatus">
+              <option value="todos">Todos</option>
+              <option value="analise">Em anÃ¡lise</option>
+              <option value="aguardando">Aguardando</option>
+              <option value="liberado">Liberado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filtro-grupo largo">
+          <label for="filtroExame">Exame</label>
+          <div class="select-wrap">
+            <select id="filtroExame">
+              <option value="todos">Todos</option>
+              <option>Hemograma</option>
+              <option>Glicemia</option>
+              <option>Colesterol</option>
+              <option>TGO (AST)</option>
+              <option>Creatinina</option>
+              <option>Ureia</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn-filtrar" id="btnFiltrar">
+          <svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>
+          Filtrar
+        </button>
+      </section>
+
+      <!-- EstatÃ­sticas -->
+      <section class="stats">
+        <a href="#" class="stat">
+          <div class="stat-icone"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L5 19a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-10V3M8 15h8"/></svg></div>
+          <div class="stat-texto"><strong>18</strong><span>Resultados pendentes</span></div>
+          <svg class="seta" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#" class="stat">
+          <div class="stat-icone"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></div>
+          <div class="stat-texto"><strong>24</strong><span>Resultados liberados</span></div>
+          <svg class="seta" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#" class="stat">
+          <div class="stat-icone"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></div>
+          <div class="stat-texto"><strong>6</strong><span>Em anÃ¡lise</span></div>
+          <svg class="seta" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#" class="stat">
+          <div class="stat-icone"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <div class="stat-texto"><strong>2</strong><span>Aguardando conferÃªncia</span></div>
+          <svg class="seta" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+      </section>
+
+      <!-- Grade: tabela + detalhes -->
+      <div class="grade">
+
+        <section class="card tabela-card">
+          <div class="card-topo">
+            <h3><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Resultados de exames</h3>
+            <button class="btn-contorno">
+              <svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+              Exportar relatÃ³rio
+            </button>
+          </div>
+
+          <div class="tabela-wrap">
+            <table id="tabelaResultados">
+              <thead>
+                <tr>
+                  <th>Paciente</th>
+                  <th>Exame</th>
+                  <th>Material</th>
+                  <th>Data da coleta</th>
+                  <th>Status</th>
+                  <th>AÃ§Ãµes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-status="analise">
+                  <td><div class="paciente"><span class="avatar">MA</span><div><strong>Maria Aparecida Silva</strong><small>123.456.789-00</small></div></div></td>
+                  <td><div class="chips"><span>Hemograma</span><span>+2</span></div></td>
+                  <td><span class="material"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>Sangue</span></td>
+                  <td class="data">10/09/2026<br>08:35</td>
+                  <td><span class="status analise">Em anÃ¡lise</span></td>
+                  <td><a href="#" class="btn-contorno pequeno"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Visualizar</a></td>
+                </tr>
+                <tr data-status="aguardando">
+                  <td><div class="paciente"><span class="avatar">JS</span><div><strong>JoÃ£o Ferreira Santos</strong><small>987.654.321-00</small></div></div></td>
+                  <td><div class="chips"><span>Glicemia</span></div></td>
+                  <td><span class="material"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>Sangue</span></td>
+                  <td class="data">10/09/2026<br>08:50</td>
+                  <td><span class="status aguardando">Aguardando</span></td>
+                  <td><a href="#" class="btn-contorno pequeno"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Visualizar</a></td>
+                </tr>
+                <tr data-status="liberado">
+                  <td><div class="paciente"><span class="avatar">CA</span><div><strong>Carla Mendes Oliveira</strong><small>456.789.123-00</small></div></div></td>
+                  <td><div class="chips"><span>Colesterol</span></div></td>
+                  <td><span class="material"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>Sangue</span></td>
+                  <td class="data">10/09/2026<br>09:10</td>
+                  <td><span class="status liberado">Liberado</span></td>
+                  <td><a href="#" class="btn-contorno pequeno"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Visualizar</a></td>
+                </tr>
+                <tr data-status="liberado">
+                  <td><div class="paciente"><span class="avatar">PL</span><div><strong>Paulo Henrique Lima</strong><small>789.123.456-00</small></div></div></td>
+                  <td><div class="chips"><span>TGO (AST)</span></div></td>
+                  <td><span class="material"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>Sangue</span></td>
+                  <td class="data">10/09/2026<br>09:30</td>
+                  <td><span class="status liberado">Liberado</span></td>
+                  <td><a href="#" class="btn-contorno pequeno"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Visualizar</a></td>
+                </tr>
+                <tr data-status="aguardando">
+                  <td><div class="paciente"><span class="avatar">FS</span><div><strong>Fernanda Souza Alves</strong><small>321.654.987-00</small></div></div></td>
+                  <td><div class="chips"><span>Creatinina</span></div></td>
+                  <td><span class="material"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>Sangue</span></td>
+                  <td class="data">10/09/2026<br>10:00</td>
+                  <td><span class="status aguardando">Aguardando</span></td>
+                  <td><a href="#" class="btn-contorno pequeno"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Visualizar</a></td>
+                </tr>
+                <tr data-status="analise">
+                  <td><div class="paciente"><span class="avatar">RL</span><div><strong>Rafael Lima Costa</strong><small>654.321.987-00</small></div></div></td>
+                  <td><div class="chips"><span>Ureia</span></div></td>
+                  <td><span class="material"><svg viewBox="0 0 24 24"><path d="M8 3h8M9 3v13a3 3 0 0 0 6 0V3M9 9h6"/></svg>Urina</span></td>
+                  <td class="data">10/09/2026<br>10:25</td>
+                  <td><span class="status analise">Em anÃ¡lise</span></td>
+                  <td><a href="#" class="btn-contorno pequeno"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Visualizar</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="paginacao">
+            <span>Mostrando 1 a 6 de 24 resultados</span>
+            <div class="paginas">
+              <button aria-label="Anterior">&lsaquo;</button>
+              <button class="ativa">1</button>
+              <button>2</button>
+              <button>3</button>
+              <button>4</button>
+              <button>5</button>
+              <span class="reticencias">...</span>
+              <button>8</button>
+              <button aria-label="PrÃ³xima">&rsaquo;</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Detalhes do exame -->
+        <aside class="card detalhes">
+          <h3><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Detalhes do exame</h3>
+
+          <div class="det-paciente">
+            <span class="avatar">MA</span>
+            <div><strong>Maria Aparecida Silva</strong><small>123.456.789-00</small></div>
+          </div>
+
+          <dl class="det-info">
+            <dt>Exame</dt><dd>Hemograma</dd>
+            <dt>Material</dt><dd class="com-icone"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>Sangue</dd>
+            <dt>Data da coleta</dt><dd class="com-icone"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>10/09/2026 - 08:35</dd>
+            <dt>SolicitaÃ§Ã£o nÂº</dt><dd>#000125</dd>
+            <dt>Status</dt><dd><span class="status analise">Em anÃ¡lise</span></dd>
+          </dl>
+
+          <div class="det-topo">
+            <h4><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L5 19a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-10V3M8 15h8"/></svg>Resultados</h4>
+            <button class="btn-editar">
+              <svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Editar
+            </button>
+          </div>
+
+          <ul class="lista-resultados"><li><span class="r-nome">HemÃ¡cias (RBC)</span><span class="r-valor">4,85 milhÃµes/ÂµL</span><span class="r-ref">(4,20 - 5,40)</span></li><li><span class="r-nome">Hemoglobina (HGB)</span><span class="r-valor">14,2 g/dL</span><span class="r-ref">(12,0 - 16,0)</span></li><li><span class="r-nome">HematÃ³crito (HCT)</span><span class="r-valor">42,7 %</span><span class="r-ref">(36,0 - 48,0)</span></li><li><span class="r-nome">LeucÃ³citos (WBC)</span><span class="r-valor">7.800 /ÂµL</span><span class="r-ref">(4.000 - 10.000)</span></li><li><span class="r-nome">Plaquetas (PLT)</span><span class="r-valor">250.000 /ÂµL</span><span class="r-ref">(150.000 - 450.000)</span></li></ul>
+
+          <button class="btn-liberar"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Liberar resultado</button>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const API = '/api/analista/resultados';
+    const tbody = document.querySelector('#tabelaResultados tbody');
+    const busca = document.getElementById('filtroBusca');
+    const periodo = document.getElementById('filtroPeriodo');
+    const filtroStatus = document.getElementById('filtroStatus');
+    const filtroExame = document.getElementById('filtroExame');
+
+    const cards = document.querySelectorAll('.stat-texto strong');
+    const detalhes = document.querySelector('.detalhes');
+    const listaResultados = document.querySelector('.lista-resultados');
+    const botaoEditar = document.querySelector('.btn-editar');
+    const botaoLiberar = document.querySelector('.btn-liberar');
+    const botaoExportar = document.querySelector('.card-topo .btn-contorno');
+    const paginacao = document.querySelector('.paginacao');
+
+    let dados = [];
+    let selecionado = null;
+    let paginaAtual = 1;
+    const itensPorPagina = 6;
+
+    document.getElementById('btnMenu').addEventListener('click', function () {
+        document.getElementById('sidebar').classList.toggle('recolhida');
+    });
+
+    function escapar(valor) {
+        return String(valor ?? '').replace(/[&<>"']/g, function (c) {
+            return {
+                '&': '&amp;', '<': '&lt;', '>': '&gt;',
+                '"': '&quot;', "'": '&#39;'
+            }[c];
+        });
+    }
+
+    function dataBR(valor) {
+        if (!valor) return 'Não informada';
+        const partes = valor.split('-');
+        return partes.length === 3
+            ? `${partes[2]}/${partes[1]}/${partes[0]}`
+            : valor;
+    }
+
+    function iniciais(nome) {
+        return String(nome || '?')
+            .trim().split(/\s+/).slice(0, 2)
+            .map(p => p.charAt(0)).join('').toUpperCase();
+    }
+
+    function nomeStatus(status) {
+        return {
+            analise: 'Em análise',
+            aguardando: 'Aguardando',
+            liberado: 'Liberado'
+        }[status] || status;
+    }
+
+    function atualizarCards(lista) {
+        if (cards.length < 4) return;
+
+        cards[0].textContent = lista.filter(
+            item => item.status === 'aguardando' || item.status === 'analise'
+        ).length;
+
+        cards[1].textContent = lista.filter(
+            item => item.status === 'liberado'
+        ).length;
+
+        cards[2].textContent = lista.filter(
+            item => item.status === 'analise'
+        ).length;
+
+        // A API ainda não possui uma etapa independente de conferência.
+        cards[3].textContent = '—';
+    }
+
+    function atualizarFiltroExames() {
+        const atual = filtroExame.value;
+        const nomes = [...new Set(dados.map(item => item.exame).filter(Boolean))];
+
+        filtroExame.innerHTML = '<option value="todos">Todos</option>';
+
+        nomes.sort((a, b) => a.localeCompare(b, 'pt-BR')).forEach(nome => {
+            const option = document.createElement('option');
+            option.value = nome;
+            option.textContent = nome;
+            filtroExame.appendChild(option);
+        });
+
+        filtroExame.value = nomes.includes(atual) ? atual : 'todos';
+    }
+
+    function filtrarDados() {
+        const termo = busca.value.trim().toLocaleLowerCase('pt-BR');
+        const status = filtroStatus.value;
+        const exame = filtroExame.value;
+        const hoje = new Date();
+        hoje.setHours(0, 0, 0, 0);
+
+        return dados.filter(item => {
+            const texto = [
+                item.paciente, item.cpf, item.exame,
+                item.material, item.exame_id
+            ].join(' ').toLocaleLowerCase('pt-BR');
+
+            const correspondeBusca = texto.includes(termo);
+            const correspondeStatus = status === 'todos' || item.status === status;
+            const correspondeExame = exame === 'todos' || item.exame === exame;
+
+            let correspondePeriodo = true;
+            const dias = periodo.selectedIndex === 0 ? 0 :
+                         periodo.selectedIndex === 1 ? 6 :
+                         periodo.selectedIndex === 2 ? 29 : null;
+
+            if (dias !== null) {
+                if (!item.data_coleta) {
+                    correspondePeriodo = false;
+                } else {
+                    const data = new Date(item.data_coleta + 'T00:00:00');
+                    const inicio = new Date(hoje);
+                    inicio.setDate(inicio.getDate() - dias);
+                    correspondePeriodo = data >= inicio && data <= hoje;
+                }
+            }
+
+            return correspondeBusca && correspondeStatus &&
+                   correspondeExame && correspondePeriodo;
+        });
+    }
+function mostrarDetalhes(item) {
+        selecionado = item;
+
+        const paciente = detalhes.querySelector('.det-paciente');
+        const informacoes = detalhes.querySelector('.det-info');
+
+        paciente.innerHTML = `
+            <span class="avatar">${escapar(iniciais(item.paciente))}</span>
+            <div>
+                <strong>${escapar(item.paciente)}</strong>
+                <small>${escapar(item.cpf || 'CPF não informado')}</small>
+            </div>`;
+
+        informacoes.innerHTML = `
+            <dt>Exame</dt><dd>${escapar(item.exame)}</dd>
+            <dt>Material</dt><dd class="com-icone">${escapar(item.material)}</dd>
+            <dt>Data da coleta</dt>
+            <dd>${escapar(dataBR(item.data_coleta))} - ${escapar(item.horario_coleta || '')}</dd>
+            <dt>Solicitação nº</dt><dd>#${escapar(item.exame_id)}</dd>
+            <dt>Status</dt><dd><span class="status ${escapar(item.status)}">${escapar(nomeStatus(item.status))}</span></dd>`;
+
+        listaResultados.innerHTML = item.resultado
+            ? `<li>
+                <span class="r-nome">Resultado</span>
+                <span class="r-valor">${escapar(item.resultado)} ${escapar(item.unidade)}</span>
+                <span class="r-ref">${escapar(item.valor_referencia || '')}</span>
+               </li>
+               ${item.observacoes ? `<li><span class="r-nome">Observações</span><span class="r-valor">${escapar(item.observacoes)}</span></li>` : ''}`
+            : '<li><span class="r-nome">Nenhum resultado registrado.</span></li>';
+
+        botaoEditar.disabled = item.status === 'liberado';
+        botaoLiberar.disabled = item.status === 'liberado' || !item.resultado;
+    }
+
+    function renderizar() {
+        const lista = filtrarDados();
+        const totalPaginas = Math.max(1, Math.ceil(lista.length / itensPorPagina));
+
+        if (paginaAtual > totalPaginas) paginaAtual = totalPaginas;
+        if (paginaAtual < 1) paginaAtual = 1;
+
+        const inicio = (paginaAtual - 1) * itensPorPagina;
+        const paginaLista = lista.slice(inicio, inicio + itensPorPagina);
+
+        tbody.innerHTML = '';
+
+        if (!paginaLista.length) {
+            tbody.innerHTML = '<tr><td colspan="6">Nenhum exame encontrado para os filtros selecionados.</td></tr>';
+        } else {
+            paginaLista.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.dataset.status = item.status;
+                tr.dataset.exameId = item.exame_id;
+
+                tr.innerHTML = `
+                    <td>
+                        <div class="paciente">
+                            <span class="avatar">${escapar(iniciais(item.paciente))}</span>
+                            <div>
+                                <strong>${escapar(item.paciente)}</strong>
+                                <small>${escapar(item.cpf || 'CPF não informado')}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><div class="chips"><span>${escapar(item.exame)}</span></div></td>
+                    <td><span class="material">${escapar(item.material)}</span></td>
+                    <td class="data">${escapar(dataBR(item.data_coleta))}<br>${escapar(item.horario_coleta || '')}</td>
+                    <td><span class="status ${escapar(item.status)}">${escapar(nomeStatus(item.status))}</span></td>
+                    <td><button type="button" class="btn-contorno pequeno" data-visualizar="${item.exame_id}">Visualizar</button></td>`;
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        const primeiro = lista.length ? inicio + 1 : 0;
+        const ultimo = Math.min(inicio + itensPorPagina, lista.length);
+
+        paginacao.querySelector('span').textContent =
+            `Mostrando ${primeiro} a ${ultimo} de ${lista.length} resultados`;
+
+        const controles = paginacao.querySelector('.paginas');
+        controles.innerHTML = `
+            <button type="button" aria-label="Anterior" ${paginaAtual === 1 ? 'disabled' : ''}>&lsaquo;</button>
+            ${Array.from({ length: totalPaginas }, (_, i) =>
+                `<button type="button" class="${i + 1 === paginaAtual ? 'ativa' : ''}" data-pagina="${i + 1}">${i + 1}</button>`
+            ).join('')}
+            <button type="button" aria-label="Próxima" ${paginaAtual === totalPaginas ? 'disabled' : ''}>&rsaquo;</button>
+        `;
+
+        atualizarCards(dados);
+    }
+async function carregarDados() {
+        tbody.innerHTML = '<tr><td colspan="6">Carregando exames...</td></tr>';
+
+        try {
+            const resposta = await fetch(API);
+            const json = await resposta.json();
+
+            if (!resposta.ok || !json.sucesso) {
+                throw new Error(json.mensagem || 'Não foi possível carregar os exames.');
+            }
+
+            dados = json.resultados || [];
+            atualizarFiltroExames();
+            renderizar();
+
+            if (selecionado) {
+                const atualizado = dados.find(item => item.exame_id === selecionado.exame_id);
+                if (atualizado) mostrarDetalhes(atualizado);
+            }
+        } catch (erro) {
+            dados = [];
+            atualizarCards([]);
+            tbody.innerHTML = `<tr><td colspan="6">${escapar(erro.message)}</td></tr>`;
+            console.error('Erro ao carregar resultados:', erro);
+        }
+    }
+
+    document.getElementById('btnLimpar').addEventListener('click', function () {
+        busca.value = '';
+        renderizar();
+        busca.focus();
+    });
+
+    document.getElementById('btnFiltrar').addEventListener('click', function () { paginaAtual = 1; renderizar(); });
+    paginacao.querySelector('.paginas').addEventListener('click', function (evento) {
+        const botao = evento.target.closest('button');
+        if (!botao || botao.disabled) return;
+
+        if (botao.hasAttribute('aria-label')) {
+            paginaAtual += botao.getAttribute('aria-label') === 'Próxima' ? 1 : -1;
+        } else if (botao.dataset.pagina) {
+            paginaAtual = Number(botao.dataset.pagina);
+        }
+
+        renderizar();
+    });
+
+    document.querySelectorAll('.stats .stat').forEach((card, indice) => {
+        card.addEventListener('click', function (evento) {
+            evento.preventDefault();
+
+            if (indice === 3) return;
+
+            busca.value = '';
+            filtroExame.value = 'todos';
+            periodo.selectedIndex = 3;
+            filtroStatus.value = indice === 0 ? 'aguardando' :
+                                 indice === 1 ? 'liberado' : 'analise';
+            paginaAtual = 1;
+            renderizar();
+        });
+    });
+
+    busca.addEventListener('input', renderizar);
+    filtroStatus.addEventListener('change', renderizar);
+    filtroExame.addEventListener('change', renderizar);
+    periodo.addEventListener('change', renderizar);
+
+    tbody.addEventListener('click', function (evento) {
+        const botao = evento.target.closest('[data-visualizar]');
+        if (!botao) return;
+
+        const item = dados.find(
+            registro => registro.exame_id === Number(botao.dataset.visualizar)
+        );
+
+        if (item) mostrarDetalhes(item);
+    });
+
+    botaoEditar.addEventListener('click', async function () {
+        if (!selecionado || selecionado.status === 'liberado') return;
+
+        const resultado = window.prompt(
+            'Digite o resultado do exame:',
+            selecionado.resultado || ''
+        );
+
+        if (resultado === null) return;
+
+        if (!resultado.trim()) {
+            alert('O resultado não pode ficar vazio.');
+            return;
+        }
+
+        const unidade = window.prompt('Unidade de medida (opcional):', selecionado.unidade || '');
+        if (unidade === null) return;
+
+        const referencia = window.prompt('Valor de referência (opcional):', selecionado.valor_referencia || '');
+        if (referencia === null) return;
+
+        const observacoes = window.prompt('Observações (opcional):', selecionado.observacoes || '');
+        if (observacoes === null) return;
+
+        try {
+            const resposta = await fetch(API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    exame_id: selecionado.exame_id,
+                    resultado: resultado.trim(),
+                    unidade: unidade.trim(),
+                    valor_referencia: referencia.trim(),
+                    observacoes: observacoes.trim()
+                })
+            });
+
+            const json = await resposta.json();
+
+            if (!resposta.ok || !json.sucesso) {
+                throw new Error(json.mensagem || 'Não foi possível salvar o resultado.');
+            }
+
+            alert(json.mensagem);
+            await carregarDados();
+        } catch (erro) {
+            alert(erro.message);
+        }
+    });
+
+    botaoLiberar.addEventListener('click', async function () {
+        if (!selecionado || !selecionado.resultado || selecionado.status === 'liberado') return;
+
+        if (!confirm('Deseja realmente liberar este resultado?')) return;
+
+        try {
+            const resposta = await fetch(`${API}/${selecionado.resultado_id}/liberar`, {
+                method: 'POST'
+            });
+
+            const json = await resposta.json();
+
+            if (!resposta.ok || !json.sucesso) {
+                throw new Error(json.mensagem || 'Não foi possível liberar o resultado.');
+            }
+
+            alert(json.mensagem);
+            await carregarDados();
+        } catch (erro) {
+            alert(erro.message);
+        }
+    });
+
+    botaoExportar.addEventListener('click', function () {
+        const lista = filtrarDados();
+        const linhas = [
+            ['Paciente', 'CPF', 'Exame', 'Material', 'Data da coleta', 'Status', 'Resultado']
+        ];
+
+        lista.forEach(item => linhas.push([
+            item.paciente, item.cpf, item.exame, item.material,
+            item.data_coleta, nomeStatus(item.status), item.resultado
+        ]));
+
+        const csv = '\uFEFF' + linhas.map(linha =>
+            linha.map(valor => `"${String(valor ?? '').replace(/"/g, '""')}"`).join(';')
+        ).join('\r\n');
+
+        const arquivo = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(arquivo);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'resultados_exames.csv';
+        link.click();
+        URL.revokeObjectURL(url);
+    });
+
+    // Não exibe nenhum dado de demonstração do HTML original.
+    tbody.innerHTML = '';
+    detalhes.querySelector('.det-paciente').innerHTML =
+        '<div><strong>Selecione um exame</strong><small>Os dados reais aparecerão aqui.</small></div>';
+    detalhes.querySelector('.det-info').innerHTML = '';
+    listaResultados.innerHTML = '<li><span class="r-nome">Nenhum exame selecionado.</span></li>';
+    botaoEditar.disabled = true;
+    botaoLiberar.disabled = true;
+
+    carregarDados();
+});
+</script>
+</body>
+</html>
+
