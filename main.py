@@ -156,18 +156,6 @@ def pacientes():
 def tecnico():
     return render_template("dashboard_tecnico.html")
 
-
-#@app.route("/registrar_coletas")
-#@cargo_required("tecnico", "administrador")
-#def registrar_coletas():
-#   return render_template("registrar_coletas.html")
-
-
-@app.route("/coletas_realizadas")
-@cargo_required("tecnico", "administrador")
-def coletas_realizadas():
-    return render_template("coletas_realizadas.html")
-
 @app.route("/perfil_tecnico")
 @cargo_required("tecnico", "administrador")
 def perfil_tecnico():
