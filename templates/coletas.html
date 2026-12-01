@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExamLife | Coletas</title>
+<link rel="stylesheet" href="/static/registrar_coletas.css">
+
+<style>
+  /* Mensagens do servidor (erros e confirmações) */
+  .aviso {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #eaf5ef;
+    border-left: 4px solid #3f9b6d;
+    color: #1f3d2f;
+    font-size: .9rem;
+  }
+
+  /* Detalhes do tipo de coleta escolhido */
+  .tipo-info {
+    margin: 4px 0 0;
+    padding: 10px 14px;
+    border: 1px dashed rgba(128, 128, 128, .45);
+    border-radius: 10px;
+    font-size: .85rem;
+    background: rgba(128, 128, 128, .06);
+  }
+
+  /* Lista de coletas */
+  .lista-coletas { margin-top: 24px; }
+  .lista-coletas h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+  }
+  .busca-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .busca-form input {
+    flex: 1;
+    min-width: 220px;
+    padding: 9px 12px;
+    border: 1px solid rgba(128, 128, 128, .35);
+    border-radius: 10px;
+    font: inherit;
+    background: transparent;
+    color: inherit;
+  }
+  .tabela-scroll { overflow-x: auto; }
+  .tabela-coletas {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .9rem;
+  }
+  .tabela-coletas th,
+  .tabela-coletas td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(128, 128, 128, .25);
+    vertical-align: top;
+  }
+  .tabela-coletas th {
+    font-size: .78rem;
+    text-transform: uppercase;
+    opacity: .7;
+  }
+  .tabela-coletas .sub { display: block; font-size: .78rem; opacity: .65; }
+  .tabela-coletas .acoes { display: flex; gap: 8px; white-space: nowrap; }
+  .btn-tabela {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(128, 128, 128, .35);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: .82rem;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn-tabela:hover { background: rgba(128, 128, 128, .12); }
+  .btn-tabela.excluir { color: #c0392b; border-color: rgba(192, 57, 43, .4); }
+  .lista-rodape { margin-top: 12px; font-size: .85rem; opacity: .7; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <button class="menu-toggle" aria-label="Abrir/fechar menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+
+      <div class="logo-block">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="ExamLife Análises Clínicas" class="logo-img">
+      </div>
+    </div>
+
+    <p class="sidebar-welcome">Seja bem-vindo ao laboratório!</p>
+
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('tecnico') }}" class="nav-item">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
+        </span>
+        Dashboard
+      </a>
+      <a href="{{ url_for('listar_coletas') }}" class="nav-item active">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </span>
+        Coletas
+      </a>
+      <a href="{{ url_for('registrar_coletas') }}" class="nav-item">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v6M9 11h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
+        Tipos de coleta
+      </a>
+      <a href="{{ url_for('coletas_realizadas') }}" class="nav-item">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="m8.5 12.5 2.3 2.3L16 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        Coletas realizadas
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <a href="{{ url_for('logout') }}" class="nav-item">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        Sair
+      </a>
+    </div>
+  </aside>
+
+  <!-- ===== CONTEÚDO PRINCIPAL ===== -->
+  <div class="main">
+
+    <!-- CARD DE TOPO -->
+    <div class="page-header">
+      <div class="page-header-main">
+        <div class="page-header-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 2s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <h1>{% if coleta_edit %}Editar coleta{% else %}Coletas{% endif %}</h1>
+          <p>Registre as coletas e relacione cada uma com o paciente e o tipo de coleta.</p>
+        </div>
+      </div>
+
+      <div class="page-header-note">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 2v6.5L4.5 17a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L15 8.5V2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 2h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <p>A data e a hora do registro são gravadas automaticamente quando a coleta é salva.</p>
+      </div>
+    </div>
+
+    <!-- Mensagens do servidor (erros e confirmações) -->
+    {% for msg in get_flashed_messages() %}
+      <p class="aviso">{{ msg }}</p>
+    {% endfor %}
+
+    <!-- FORMULÁRIO (registra ou edita, conforme o caso) -->
+    <form class="form-card" id="formulario" method="POST"
+          action="{% if coleta_edit %}{{ url_for('editar_coleta', id=coleta_edit.id) }}{% else %}{{ url_for('criar_coleta') }}{% endif %}">
+
+      <div class="form-grid">
+
+        <!-- COLUNA ESQUERDA: PACIENTE -->
+        <div class="col-left">
+          <div class="field">
+            <label>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              Paciente
+            </label>
+            <div class="field-select">
+              <select name="paciente_id" required>
+                <option value="">Selecione o paciente</option>
+                {% for p in pacientes %}
+                  <option value="{{ p.id }}" {% if coleta_edit and coleta_edit.paciente_id == p.id %}selected{% endif %}>
+                    {{ p.nome }} - CPF: {{ p.cpf }}
+                  </option>
+                {% endfor %}
+              </select>
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUNA DIREITA: TIPO DE COLETA -->
+        <div class="col-right">
+          <div class="field">
+            <label>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              Tipo de coleta
+            </label>
+            <div class="field-select">
+              <select name="tipo_coleta_id" id="selectTipo" required>
+                <option value="">Selecione o tipo de coleta</option>
+                {% for t in tipos %}
+                  <option value="{{ t.id }}"
+                          data-material="{{ t.material }}"
+                          data-prazo="{{ t.prazo }} dia{{ '' if t.prazo == 1 else 's' }}"
+                          data-descricao="{{ t.descricao }}"
+                          {% if coleta_edit and coleta_edit.tipo_coleta_id == t.id %}selected{% endif %}>
+                    {{ t.nome }}
+                  </option>
+                {% endfor %}
+              </select>
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <p class="tipo-info" id="tipoInfo">Selecione um tipo de coleta para ver o material e o prazo.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="form-footer">
+        <a href="{% if coleta_edit %}{{ url_for('listar_coletas') }}{% else %}{{ url_for('tecnico') }}{% endif %}" class="link-cancel">Cancelar</a>
+        <button type="submit" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 21v-8H7v8M7 3v5h8" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          {% if coleta_edit %}Salvar alterações{% else %}Registrar coleta{% endif %}
+        </button>
+      </div>
+
+    </form>
+
+    <!-- LISTA DE COLETAS -->
+    <section class="form-card lista-coletas">
+      <h3>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 2s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        Coletas registradas
+      </h3>
+
+      <form class="busca-form" method="GET" action="{{ url_for('listar_coletas') }}">
+        <input type="text" name="busca" placeholder="Buscar pelo nome ou CPF do paciente..." value="{{ busca }}" autocomplete="off">
+        <button type="submit" class="btn-tabela">Pesquisar</button>
+        {% if busca %}
+          <a href="{{ url_for('listar_coletas') }}" class="btn-tabela">Limpar</a>
+        {% endif %}
+      </form>
+
+      <div class="tabela-scroll">
+        <table class="tabela-coletas">
+          <thead>
+            <tr>
+              <th>Paciente</th>
+              <th>Tipo de coleta</th>
+              <th>Material</th>
+              <th>Registrada em</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in coletas %}
+            <tr>
+              <td>
+                {{ c.paciente.nome }}
+                <span class="sub">CPF: {{ c.paciente.cpf }}</span>
+              </td>
+              <td>{{ c.tipo_coleta.nome }}</td>
+              <td>{{ c.tipo_coleta.material }}</td>
+              <td>{{ c.data_criacao.strftime('%d/%m/%Y às %H:%M') }}</td>
+              <td>
+                <div class="acoes">
+                  <a href="{{ url_for('listar_coletas', editar=c.id) }}#formulario" class="btn-tabela">Editar</a>
+
+                  <form action="{{ url_for('deletar_coleta', id=c.id) }}" method="POST" style="margin:0;"
+                    data-confirm="{{ ('Tem certeza que deseja excluir a coleta de ' ~ c.paciente.nome ~ '?')|e }}"
+                    onsubmit="return confirm(this.dataset.confirm);">
+                    <button type="submit" class="btn-tabela excluir">Excluir</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5">
+                {% if busca %}Nenhuma coleta encontrada para essa busca.{% else %}Nenhuma coleta registrada.{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <p class="lista-rodape">{{ coletas|length }} coleta(s) listada(s)</p>
+    </section>
+
+  </div>
+
+</div>
+
+<script>
+  /* Mostra material, prazo e descrição do tipo de coleta escolhido */
+  const selectTipo = document.getElementById('selectTipo');
+  const tipoInfo = document.getElementById('tipoInfo');
+
+  function atualizarTipo() {
+    const op = selectTipo.options[selectTipo.selectedIndex];
+
+    if (!op || !op.value) {
+      tipoInfo.textContent = 'Selecione um tipo de coleta para ver o material e o prazo.';
+      return;
+    }
+
+    tipoInfo.textContent = 'Material: ' + op.dataset.material +
+      ' · Prazo: ' + op.dataset.prazo +
+      (op.dataset.descricao ? ' — ' + op.dataset.descricao : '');
+  }
+
+  selectTipo.addEventListener('change', atualizarTipo);
+  atualizarTipo();   // já mostra os detalhes no modo de edição
+</script>
+
+</body>
+</html>

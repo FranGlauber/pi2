@@ -11,6 +11,7 @@ from models.conexao import Base, Session, engine
 from models.administrador_model import *
 from models.paciente_model import *
 from models.exame_model import *
+from models.coleta_model import *
 from models.tipo_coleta_model import *
 from models.tipo_exame_model import *
 
@@ -20,6 +21,7 @@ from controllers.paciente_controller import *
 from controllers.exame_controller import *
 from controllers.coleta_controller import *
 from controllers.tipo_exame_controller import *
+from controllers.tipo_coleta_controller import *
 
 
 # Mapeia cada cargo para a rota do seu dashboard.
@@ -155,10 +157,10 @@ def tecnico():
     return render_template("dashboard_tecnico.html")
 
 
-@app.route("/registrar_coletas")
-@cargo_required("tecnico", "administrador")
-def registrar_coletas():
-    return render_template("registrar_coletas.html")
+#@app.route("/registrar_coletas")
+#@cargo_required("tecnico", "administrador")
+#def registrar_coletas():
+#   return render_template("registrar_coletas.html")
 
 
 @app.route("/coletas_realizadas")
